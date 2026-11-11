@@ -1,789 +1,1062 @@
-<!DOCTYPE html><html lang="pt-BR"><head>
-<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Lucas Santos | Cibersegurança · TI N3 · Dev</title>
-<meta name="description" content="Portfólio de Lucas Santos — Analista de TI N3, Cibersegurança, Automação e Desenvolvimento."/>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Lucas Santos · Security Engineering, Automação & Sistemas</title>
+<meta name="description" content="Portfólio de Lucas Santos: Analista de TI N3 especializado em cibersegurança, automação e sistemas em Go, Python e TypeScript."/>
+<meta name="theme-color" content="#020c1b"/>
+<meta property="og:type" content="website"/>
+<meta property="og:title" content="Lucas Santos · Security Engineering"/>
+<meta property="og:description" content="Cibersegurança, automação e sistemas em Go, Python e TypeScript."/>
+<meta property="og:url" content="https://luca-css.github.io/"/>
+<meta property="og:image" content="https://luca-css.github.io/assets/avatar.png"/>
+<meta name="twitter:card" content="summary"/>
+<link rel="icon" type="image/svg+xml" href="assets/avatar.svg"/>
+<link rel="apple-touch-icon" href="assets/avatar.png"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
-<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
 <style>
 :root{
-  --bg:#020c1b;--bg2:#071222;--bg3:#0a1a2e;
-  --cyan:#00d4ff;--cyan2:#7ecfff;--cyan3:#b3e8ff;
-  --text:#c9d1d9;--muted:#4a6a7e;
-  --border:rgba(0,212,255,.1);--glow:0 0 40px rgba(0,212,255,.25);
-  --red:#ef4444;--green:#4ade80;
+  --bg:#020c1b;--bg2:#06152a;--bg3:#0a1d36;--line:rgba(0,212,255,.12);--line2:rgba(0,212,255,.28);
+  --cyan:#00d4ff;--cyan2:#7ecfff;--ice:#e6f7ff;--text:#c3d3e0;--muted:#6b8aa3;--dim:#3b5a73;
+  --gold:#e3c26a;--green:#4ade80;--amber:#fbbf24;
+  --mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+  --ease:cubic-bezier(.22,1,.36,1);--ease2:cubic-bezier(.65,0,.35,1);
+  --r:14px;
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden;line-height:1.6;-webkit-font-smoothing:antialiased}
+body.locked{overflow:hidden}
 a{color:var(--cyan);text-decoration:none}
-::-webkit-scrollbar{width:4px}::-webkit-scrollbar-thumb{background:var(--cyan);border-radius:4px}
+img{display:block;max-width:100%}
+::selection{background:var(--cyan);color:var(--bg)}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:linear-gradient(var(--cyan),#0a4a6a);border-radius:6px}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px;border-radius:4px}
+.mono{font-family:var(--mono)}
+.skip{position:absolute;left:-999px;top:8px;z-index:999;background:var(--cyan);color:var(--bg);padding:8px 14px;border-radius:6px}
+.skip:focus{left:12px}
 
-/* Progress */
-#progress{position:fixed;top:0;left:0;height:2px;background:linear-gradient(90deg,var(--cyan),#7b2fff);z-index:300;width:0%;transition:width .1s}
+/* ───────── boot screen ───────── */
+#boot{position:fixed;inset:0;z-index:1000;background:var(--bg);display:flex;align-items:center;justify-content:center;
+  transition:clip-path 1s var(--ease2);clip-path:inset(0 0 0 0)}
+#boot.done{clip-path:inset(0 0 100% 0)}
+.boot-box{width:min(560px,88vw);font-family:var(--mono);font-size:.8rem;color:var(--cyan2)}
+.boot-line{opacity:0;transform:translateY(6px);animation:bootIn .3s var(--ease) forwards;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.boot-line .ok{color:var(--green)}
+.boot-bar{height:2px;background:var(--line);margin-top:18px;border-radius:2px;overflow:hidden}
+.boot-bar i{display:block;height:100%;width:0;background:var(--cyan);box-shadow:0 0 12px var(--cyan);transition:width .25s linear}
+.boot-skip{margin-top:14px;font-size:.66rem;color:var(--dim);letter-spacing:.12em}
+@keyframes bootIn{to{opacity:1;transform:none}}
 
-/* Canvas */
-#webgl{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none}
+/* ───────── background ───────── */
+#webgl{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.9}
+.noise{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.035;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.grid-bg{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:64px 64px;mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 20%,transparent 75%);opacity:.35}
 
-/* ── Nav ── */
-nav{position:fixed;top:0;width:100%;z-index:100;
-  background:rgba(2,12,27,.85);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
-  border-bottom:1px solid var(--border);padding:0 6%;height:64px;
-  display:flex;align-items:center;justify-content:space-between;transition:background .3s}
-.nav-logo{font-family:'Share Tech Mono',monospace;font-size:1rem;color:var(--cyan);letter-spacing:.08em}
-.nav-logo span{color:#fff}
-.nav-links{display:flex;gap:28px;list-style:none}
-.nav-links a{font-size:.78rem;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;transition:color .2s;padding:4px 0;position:relative}
-.nav-links a::after{content:'';position:absolute;bottom:0;left:0;width:0;height:1px;background:var(--cyan);transition:width .3s}
-.nav-links a:hover,.nav-links a.active{color:var(--cyan)}
-.nav-links a:hover::after,.nav-links a.active::after{width:100%}
-.nav-cta{background:var(--cyan);color:#020c1b!important;padding:7px 18px;border-radius:6px;font-weight:600;font-size:.76rem!important}
-.nav-cta::after{display:none!important}
+/* ───────── cursor ───────── */
+.cur-dot,.cur-ring{position:fixed;top:0;left:0;pointer-events:none;z-index:900;border-radius:50%;opacity:0;transition:opacity .3s}
+.cur-dot{width:6px;height:6px;background:var(--cyan);margin:-3px 0 0 -3px;box-shadow:0 0 10px var(--cyan)}
+.cur-ring{width:36px;height:36px;margin:-18px 0 0 -18px;border:1px solid rgba(0,212,255,.55);
+  transition:opacity .3s,width .3s var(--ease),height .3s var(--ease),margin .3s var(--ease),background .3s,border-color .3s}
+.cur-ring.hover{width:64px;height:64px;margin:-32px 0 0 -32px;background:rgba(0,212,255,.08);border-color:var(--cyan)}
+@media (pointer:fine){body.has-cursor.moved .cur-dot,body.has-cursor.moved .cur-ring{opacity:1}}
 
-/* ── Hero ── */
-#hero{position:relative;z-index:1;min-height:100vh;display:flex;align-items:center;
-  justify-content:center;flex-direction:column;text-align:center;padding:80px 24px 60px}
-.hero-tag{font-family:'Share Tech Mono',monospace;font-size:.72rem;color:var(--cyan);
-  border:1px solid rgba(0,212,255,.25);padding:6px 18px;border-radius:20px;margin-bottom:32px;
-  background:rgba(0,212,255,.04);display:inline-block;animation:fadeDown .8s ease both;
-  letter-spacing:.12em}
-.hero-name{font-size:clamp(3.8rem,11vw,7.5rem);font-weight:900;color:#fff;line-height:.95;
-  margin-bottom:4px;position:relative;display:inline-block;animation:fadeUp .8s ease .15s both;
-  letter-spacing:-.02em}
-.glitch{position:relative;display:inline-block;
-  text-shadow:0 0 60px rgba(0,212,255,.35),0 0 120px rgba(0,212,255,.15)}
-.glitch::before,.glitch::after{content:attr(data-text);position:absolute;top:0;left:0;width:100%;height:100%}
-.glitch::before{color:#fff;clip-path:polygon(0 0,100% 0,100% 35%,0 35%);
-  transform:translate(-3px);animation:g1 4s infinite;opacity:.65}
-.glitch::after{color:var(--cyan);clip-path:polygon(0 65%,100% 65%,100% 100%,0 100%);
-  transform:translate(3px);animation:g2 4s infinite;opacity:.65}
-@keyframes g1{0%,94%,100%{transform:translate(-3px)}95%{transform:translate(4px)}97%{transform:translate(-9px,2px)}}
-@keyframes g2{0%,94%,100%{transform:translate(3px)}95%{transform:translate(-4px)}97%{transform:translate(9px,-2px)}}
-.hero-dot{color:var(--cyan)}
-.hero-role{font-family:'Share Tech Mono',monospace;font-size:clamp(.85rem,2.5vw,1.1rem);
-  color:var(--cyan2);margin-top:22px;margin-bottom:16px;min-height:1.8em;
-  animation:fadeUp .8s ease .3s both}
-.hero-desc{font-size:.92rem;color:var(--muted);max-width:520px;line-height:1.8;
-  margin-bottom:44px;animation:fadeUp .8s ease .45s both}
-.cursor{animation:blink .85s infinite}
-@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
-.hero-btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;animation:fadeUp .8s ease .55s both}
-.btn{padding:13px 32px;border-radius:8px;font-size:.86rem;font-weight:600;cursor:pointer;
-  transition:all .3s;display:inline-flex;align-items:center;gap:8px;border:none;letter-spacing:.03em}
-.btn-primary{background:var(--cyan);color:#020c1b}
-.btn-primary:hover{background:#fff;transform:translateY(-2px);box-shadow:0 8px 30px rgba(0,212,255,.4)}
-.btn-outline{background:transparent;color:var(--cyan);border:1px solid rgba(0,212,255,.4)}
-.btn-outline:hover{background:rgba(0,212,255,.08);border-color:var(--cyan);transform:translateY(-2px)}
-.hero-scroll{position:absolute;bottom:36px;left:50%;transform:translateX(-50%);
-  display:flex;flex-direction:column;align-items:center;gap:8px;animation:float 2s ease-in-out infinite}
-.scroll-txt{font-size:.6rem;letter-spacing:.2em;color:var(--muted);text-transform:uppercase}
-.scroll-line{width:1px;height:48px;background:linear-gradient(var(--cyan),transparent)}
-@keyframes float{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-8px)}}
+/* ───────── progress + nav ───────── */
+#progress{position:fixed;top:0;left:0;height:2px;width:100%;transform-origin:left;transform:scaleX(0);
+  background:linear-gradient(90deg,#0a4a6a,var(--cyan));z-index:300;box-shadow:0 0 10px var(--cyan)}
+nav{position:fixed;top:0;left:0;right:0;z-index:200;height:68px;padding:0 6%;display:flex;align-items:center;justify-content:space-between;
+  transition:transform .5s var(--ease),background .4s,border-color .4s;border-bottom:1px solid transparent}
+nav.scrolled{background:rgba(2,12,27,.78);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);border-color:var(--line)}
+nav.hide{transform:translateY(-100%)}
+.logo{font-family:var(--mono);font-size:.95rem;color:var(--ice);display:flex;align-items:center;gap:10px;letter-spacing:.02em}
+.logo img{width:30px;height:30px;border-radius:50%;border:1px solid var(--line2)}
+.logo b{color:var(--cyan);font-weight:500}
+.nav-links{display:flex;gap:30px;list-style:none;align-items:center}
+.nav-links a{font-size:.78rem;color:var(--muted);letter-spacing:.06em;position:relative;padding:6px 0;transition:color .25s}
+.nav-links a .n{font-family:var(--mono);color:var(--cyan);font-size:.66rem;margin-right:5px}
+.nav-links a::after{content:'';position:absolute;left:0;bottom:0;height:1px;width:100%;background:var(--cyan);transform:scaleX(0);transform-origin:right;transition:transform .4s var(--ease)}
+.nav-links a:hover,.nav-links a.active{color:var(--ice)}
+.nav-links a:hover::after,.nav-links a.active::after{transform:scaleX(1);transform-origin:left}
+.nav-cta{border:1px solid var(--line2);padding:8px 18px!important;border-radius:8px;color:var(--cyan)!important;transition:background .3s,color .3s!important}
+.nav-cta::after{display:none}
+.nav-cta:hover{background:var(--cyan);color:var(--bg)!important}
+.burger{display:none;width:42px;height:42px;border:1px solid var(--line2);border-radius:10px;background:transparent;cursor:pointer;position:relative;z-index:210}
+.burger span{position:absolute;left:11px;right:11px;height:1.5px;background:var(--cyan);transition:transform .4s var(--ease),opacity .3s}
+.burger span:nth-child(1){top:15px}.burger span:nth-child(2){top:20px}.burger span:nth-child(3){top:25px}
+body.menu-open .burger span:nth-child(1){transform:translateY(5px) rotate(45deg)}
+body.menu-open .burger span:nth-child(2){opacity:0}
+body.menu-open .burger span:nth-child(3){transform:translateY(-5px) rotate(-45deg)}
 
-/* ── Stats bar ── */
-#stats-bar{position:relative;z-index:1;background:var(--bg2);border-top:1px solid var(--border);
-  border-bottom:1px solid var(--border)}
-.stats-inner{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);
-  padding:0;text-align:center}
-.stat-item{padding:28px 20px;border-right:1px solid var(--border);position:relative}
-.stat-item:last-child{border-right:none}
-.stat-num{font-size:2.4rem;font-weight:800;color:var(--cyan);line-height:1;font-variant-numeric:tabular-nums}
-.stat-plus{font-size:1.4rem;color:var(--cyan);vertical-align:super}
-.stat-label{font-size:.68rem;text-transform:uppercase;letter-spacing:.14em;color:var(--muted);margin-top:6px}
+/* ───────── layout ───────── */
+main{position:relative;z-index:2}
+.section{padding:130px 6%;position:relative}
+.wrap{max-width:1180px;margin:0 auto}
+.s-head{margin-bottom:64px}
+.s-label{font-family:var(--mono);font-size:.72rem;color:var(--cyan);letter-spacing:.18em;display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.s-label::after{content:'';height:1px;width:80px;background:linear-gradient(90deg,var(--cyan),transparent)}
+h2{font-size:clamp(2rem,4.4vw,3.3rem);font-weight:800;color:#fff;letter-spacing:-.035em;line-height:1.08}
+h2 em{font-style:normal;background:linear-gradient(90deg,var(--cyan),#7fe9ff 50%,#0a8fc0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.s-sub{max-width:560px;margin-top:18px;color:var(--muted);font-size:.95rem}
 
-/* ── Section base ── */
-.section{position:relative;z-index:1;padding:100px 6%}
-.section-alt{background:linear-gradient(180deg,var(--bg),var(--bg2),var(--bg))}
-.s-label{font-family:'Share Tech Mono',monospace;font-size:.68rem;letter-spacing:.2em;
-  text-transform:uppercase;color:var(--cyan);margin-bottom:10px}
-.s-label::before{content:'// '}
-h2{font-size:clamp(1.8rem,3.5vw,2.6rem);font-weight:800;color:#fff;margin-bottom:60px;line-height:1.2;letter-spacing:-.02em}
-h2 span{color:var(--cyan)}
-.section-inner{max-width:1200px;margin:0 auto}
+/* ───────── reveal system ───────── */
+.rv{opacity:0;transform:translateY(36px);transition:opacity .9s var(--ease),transform .9s var(--ease);transition-delay:calc(var(--i,0)*90ms)}
+.rv.in{opacity:1;transform:none}
+.rv-l{transform:translateX(-40px)}.rv-r{transform:translateX(40px)}.rv-s{transform:scale(.94)}
+.rv-clip{opacity:1;transform:none;clip-path:inset(0 100% 0 0);transition:clip-path 1.1s var(--ease2);transition-delay:calc(var(--i,0)*90ms)}
+.rv-clip.in{clip-path:inset(0 0 0 0)}
+.line-mask{display:block;overflow:hidden;padding-bottom:.08em}
+.line-mask>span{display:block;transform:translateY(105%);transition:transform 1.1s var(--ease);transition-delay:calc(var(--i,0)*110ms)}
+.in .line-mask>span,.line-mask.in>span{transform:none}
 
-/* ── About ── */
-.about-grid{display:grid;grid-template-columns:1fr 420px;gap:60px;align-items:center}
-.about-text p{font-size:.92rem;line-height:1.85;color:var(--text);margin-bottom:18px}
-.about-text strong{color:#fff}
-.info-list{list-style:none;margin-top:28px;display:flex;flex-direction:column;gap:12px}
-.info-list li{display:flex;align-items:center;gap:12px;font-size:.84rem}
-.info-label{font-family:'Share Tech Mono',monospace;font-size:.68rem;color:var(--cyan);
-  min-width:70px;letter-spacing:.08em}
-.terminal{background:#071222;border:1px solid var(--border);border-radius:12px;
-  padding:20px 24px;font-family:'Share Tech Mono',monospace;font-size:.76rem;
-  line-height:1.9;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5)}
-.terminal-bar{display:flex;gap:7px;margin-bottom:16px;align-items:center}
-.t-dot{width:12px;height:12px;border-radius:50%}
-.t-red{background:#ff5f57}.t-yel{background:#febc2e}.t-grn{background:#28c840}
-.t-title{font-size:.68rem;color:var(--muted);margin-left:8px}
-.kw{color:#ff79c6}.cl{color:#50fa7b}.st{color:#f1fa8c}.cm{color:#4a5568}.cy{color:var(--cyan)}.op{color:#ff9580}
+/* ───────── hero ───────── */
+#hero{position:relative;min-height:100vh;min-height:100svh;display:grid;grid-template-columns:1.15fr .85fr;align-items:center;gap:40px;padding:110px 6% 80px;max-width:1320px;margin:0 auto}
+.hero-tag{display:inline-flex;align-items:center;gap:10px;font-family:var(--mono);font-size:.72rem;color:var(--cyan2);
+  border:1px solid var(--line2);padding:7px 16px;border-radius:30px;background:rgba(0,212,255,.04);margin-bottom:30px}
+.pulse{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(74,222,128,.6);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 10px rgba(74,222,128,0)}100%{box-shadow:0 0 0 0 rgba(74,222,128,0)}}
+.hero-name{font-size:clamp(3.2rem,8.6vw,7rem);font-weight:900;color:#fff;line-height:.92;letter-spacing:-.05em}
+.hero-name .accent{color:var(--cyan);text-shadow:0 0 40px rgba(0,212,255,.45)}
+.hero-role{font-family:var(--mono);font-size:clamp(.85rem,1.6vw,1.05rem);color:var(--cyan2);margin:28px 0 18px;min-height:1.7em}
+.hero-role .pr{color:var(--green)}
+.caret{display:inline-block;width:.55em;height:1.1em;background:var(--cyan);vertical-align:-.18em;margin-left:2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.hero-desc{max-width:540px;color:var(--muted);font-size:1rem;line-height:1.8}
+.hero-desc strong{color:var(--ice);font-weight:600}
+.hero-btns{display:flex;gap:14px;flex-wrap:wrap;margin-top:40px}
+.btn{position:relative;display:inline-flex;align-items:center;gap:10px;padding:15px 30px;border-radius:10px;font-size:.88rem;font-weight:600;
+  letter-spacing:.02em;overflow:hidden;cursor:pointer;border:1px solid var(--line2);color:var(--cyan);background:transparent;
+  transition:color .4s var(--ease),border-color .3s,box-shadow .4s;will-change:transform}
+.btn::before{content:'';position:absolute;inset:0;background:var(--cyan);transform:translateY(101%);transition:transform .5s var(--ease);z-index:-1}
+.btn:hover{color:var(--bg);border-color:var(--cyan);box-shadow:0 10px 40px rgba(0,212,255,.35)}
+.btn:hover::before{transform:none}
+.btn-solid{background:var(--cyan);color:var(--bg);border-color:var(--cyan);z-index:0}
+.btn-solid::before{background:#fff}
+.btn svg{width:16px;height:16px;transition:transform .4s var(--ease)}
+.btn:hover svg{transform:translateX(4px)}
+.btn{isolation:isolate}
+.hero-meta{display:flex;gap:36px;margin-top:56px;flex-wrap:wrap}
+.hm b{display:flex;align-items:flex-start;gap:2px;font-size:2rem;font-weight:800;color:#fff;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.hm b sup{color:var(--cyan);font-size:1rem}
+.hm>span{font-family:var(--mono);font-size:.66rem;color:var(--muted);letter-spacing:.14em;text-transform:uppercase}
 
-/* ── Skills ── */
-.skills-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
-.skill-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;
-  padding:28px;transition:all .3s;position:relative;overflow:hidden}
-.skill-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;
-  background:linear-gradient(90deg,transparent,var(--cyan),transparent);
-  transform:scaleX(0);transition:transform .4s}
-.skill-card:hover::before{transform:scaleX(1)}
-.skill-card:hover{border-color:rgba(0,212,255,.25);box-shadow:var(--glow);transform:translateY(-5px)}
-.skill-card h4{font-size:.7rem;text-transform:uppercase;letter-spacing:.15em;color:var(--cyan);
-  margin-bottom:22px;display:flex;align-items:center;gap:8px}
-.skill-item{margin-bottom:16px}
-.skill-name{display:flex;justify-content:space-between;font-size:.78rem;margin-bottom:7px;color:var(--text)}
-.skill-name span:last-child{color:var(--cyan);font-family:'Share Tech Mono',monospace}
-.skill-bar{height:4px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden}
-.skill-fill{height:100%;border-radius:2px;width:0;transition:width 1.2s cubic-bezier(.4,0,.2,1);
-  background:linear-gradient(90deg,var(--cyan),#7b2fff)}
+.hero-art{position:relative;aspect-ratio:1;width:min(100%,500px);justify-self:center}
+.orb-ring{position:absolute;inset:0;border-radius:50%;border:1px solid var(--line2)}
+.orb-ring.r1{inset:-2%;border-style:dashed;animation:spin 60s linear infinite}
+.orb-ring.r2{inset:8%;border-color:rgba(0,212,255,.18);animation:spin 40s linear infinite reverse}
+.orb-ring.r2::before,.orb-ring.r1::before{content:'';position:absolute;top:-4px;left:50%;width:8px;height:8px;border-radius:50%;background:var(--cyan);box-shadow:0 0 14px var(--cyan)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.avatar-wrap{position:absolute;inset:15%;border-radius:50%;overflow:hidden;border:1px solid var(--line2);
+  box-shadow:0 0 0 8px rgba(0,212,255,.03),0 30px 90px rgba(0,0,0,.6),0 0 80px rgba(0,212,255,.18);transform-style:preserve-3d;transition:transform .6s var(--ease)}
+.avatar-wrap img{width:100%;height:100%;object-fit:cover;transform:scale(1.04)}
+.avatar-wrap::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 0 48%,rgba(0,212,255,.18) 50%,transparent 52% 100%);
+  background-size:100% 220%;animation:scan 4.5s linear infinite;mix-blend-mode:screen}
+@keyframes scan{from{background-position:0 -110%}to{background-position:0 110%}}
+.chip-float{position:absolute;font-family:var(--mono);font-size:.72rem;color:var(--ice);background:rgba(6,21,42,.85);border:1px solid var(--line2);
+  padding:8px 14px;border-radius:10px;backdrop-filter:blur(8px);display:flex;align-items:center;gap:8px;box-shadow:0 10px 30px rgba(0,0,0,.4);animation:bob 6s ease-in-out infinite}
+.chip-float i{width:8px;height:8px;border-radius:50%}
+.cf1{top:10%;left:-4%;animation-delay:-1s}.cf2{top:46%;right:-8%;animation-delay:-3s}.cf3{bottom:8%;left:4%;animation-delay:-5s}
+@keyframes bob{50%{transform:translateY(-12px)}}
+.scroll-hint{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;
+  font-family:var(--mono);font-size:.6rem;letter-spacing:.3em;color:var(--dim)}
+.scroll-hint i{width:1px;height:46px;background:linear-gradient(var(--cyan),transparent);position:relative;overflow:hidden}
+.scroll-hint i::after{content:'';position:absolute;left:0;top:-30%;width:100%;height:30%;background:#fff;animation:drip 2s var(--ease2) infinite}
+@keyframes drip{to{top:110%}}
+.hero-anim>*{opacity:0;transform:translateY(30px)}
+body.ready .hero-anim>*{animation:heroIn 1s var(--ease) forwards;animation-delay:calc(var(--i,0)*120ms + .1s)}
+@keyframes heroIn{to{opacity:1;transform:none}}
+body.ready .hero-art{animation:artIn 1.4s var(--ease) .3s both}
+@keyframes artIn{from{transform:scale(.85) rotate(-6deg)}to{transform:none}}
 
-/* ── Cyber ── */
-.cyber-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
-.cyber-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;
-  padding:24px 20px;transition:all .3s;cursor:default;text-align:center}
-.cyber-card:hover{border-color:rgba(0,212,255,.3);box-shadow:var(--glow);transform:translateY(-5px);background:var(--bg3)}
-.cyber-card .icon{font-size:2.2rem;margin-bottom:14px;display:block}
-.cyber-card h4{font-size:.84rem;color:#fff;font-weight:600;margin-bottom:8px}
-.cyber-card p{font-size:.74rem;color:var(--muted);line-height:1.65}
-.cyber-card .level{display:inline-block;margin-top:12px;font-size:.64rem;font-family:'Share Tech Mono',monospace;
-  color:var(--cyan);border:1px solid rgba(0,212,255,.2);padding:2px 10px;border-radius:10px;letter-spacing:.08em}
+/* ───────── marquee ───────── */
+.marquee{position:relative;z-index:2;border-block:1px solid var(--line);background:rgba(6,21,42,.6);overflow:hidden;padding:22px 0;
+  mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
+.mq-track{display:flex;gap:56px;width:max-content;animation:mq 38s linear infinite}
+.marquee:hover .mq-track{animation-play-state:paused}
+.mq-track span{font-family:var(--mono);font-size:.9rem;color:var(--muted);display:flex;align-items:center;gap:56px;white-space:nowrap}
+.mq-track span::after{content:'◆';color:var(--cyan);font-size:.5rem}
+@keyframes mq{to{transform:translateX(-50%)}}
 
-/* ── Projects ── */
-.projects-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
-.project-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;
-  padding:24px;display:flex;flex-direction:column;transition:all .3s;position:relative;overflow:hidden;cursor:default}
-.project-card::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(0,212,255,.04),transparent);
-  opacity:0;transition:opacity .3s}
-.project-card:hover{border-color:rgba(0,212,255,.25);box-shadow:0 12px 40px rgba(0,0,0,.5),0 0 0 1px rgba(0,212,255,.08);
-  transform:translateY(-4px)}
-.project-card:hover::after{opacity:1}
-.shine{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;border-radius:12px;z-index:2}
-.project-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;position:relative;z-index:3}
-.project-icon{font-size:1.6rem}
-.project-links{display:flex;gap:8px}
-.project-links a{font-size:.68rem;color:var(--muted);border:1px solid var(--border);
-  padding:4px 12px;border-radius:4px;transition:all .2s;letter-spacing:.06em;text-transform:uppercase}
-.project-links a:hover{border-color:var(--cyan);color:var(--cyan)}
-.project-card h3{font-size:.95rem;font-weight:700;color:#fff;margin-bottom:8px;position:relative;z-index:3}
-.project-card p{font-size:.79rem;color:var(--muted);line-height:1.7;flex:1;margin-bottom:18px;position:relative;z-index:3}
-.tags{display:flex;flex-wrap:wrap;gap:6px;position:relative;z-index:3}
-.tag{font-size:.64rem;padding:3px 10px;border-radius:4px;background:rgba(0,212,255,.07);
-  color:var(--cyan);border:1px solid rgba(0,212,255,.15);font-family:'Share Tech Mono',monospace;letter-spacing:.04em}
+/* ───────── about ───────── */
+.about{display:grid;grid-template-columns:1.1fr .9fr;gap:70px;align-items:start}
+.about p{font-size:1rem;line-height:1.9;margin-bottom:20px;color:var(--text)}
+.about p strong{color:#fff;font-weight:600}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-top:34px}
+.fact{background:var(--bg);padding:18px 20px}
+.fact dt{font-family:var(--mono);font-size:.64rem;color:var(--cyan);letter-spacing:.14em;text-transform:uppercase;margin-bottom:4px}
+.fact dd{font-size:.88rem;color:var(--ice)}
+.term{background:linear-gradient(180deg,#071a31,#04101f);border:1px solid var(--line2);border-radius:var(--r);overflow:hidden;
+  box-shadow:0 40px 100px rgba(0,0,0,.55),0 0 0 1px rgba(0,212,255,.05) inset;position:sticky;top:110px}
+.term-bar{display:flex;align-items:center;gap:8px;padding:13px 16px;border-bottom:1px solid var(--line);background:rgba(0,0,0,.25)}
+.term-bar i{width:11px;height:11px;border-radius:50%;background:#26394d}
+.term-bar i:nth-child(1){background:#ff5f57}.term-bar i:nth-child(2){background:#febc2e}.term-bar i:nth-child(3){background:#28c840}
+.term-bar span{margin-left:10px;font-family:var(--mono);font-size:.7rem;color:var(--muted)}
+.term-body{padding:22px 24px;font-family:var(--mono);font-size:.8rem;line-height:1.95;min-height:380px;color:var(--text)}
+.term-body .k{color:var(--cyan)}.term-body .s{color:#a5e8a0}.term-body .c{color:var(--dim)}.term-body .p{color:var(--green)}.term-body .y{color:var(--gold)}
+.tl{opacity:0;transform:translateX(-8px);transition:opacity .4s,transform .4s var(--ease)}
+.tl.on{opacity:1;transform:none}
 
-/* ── Languages bar ── */
-.lang-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.lang-card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:18px 20px;
-  display:flex;align-items:center;gap:14px;transition:all .3s}
-.lang-card:hover{border-color:rgba(0,212,255,.2);transform:translateY(-3px)}
-.lang-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
-.lang-name{font-size:.84rem;font-weight:600;color:#fff;margin-bottom:4px}
-.lang-bar-wrap{flex:1}
-.lang-bar{height:3px;background:rgba(255,255,255,.06);border-radius:2px;margin-top:6px}
-.lang-fill{height:100%;border-radius:2px;width:0;transition:width 1.2s ease}
-.lang-pct{font-size:.68rem;color:var(--muted);font-family:'Share Tech Mono',monospace}
+/* ───────── stack ───────── */
+.stack{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card{position:relative;background:linear-gradient(180deg,rgba(10,29,54,.75),rgba(6,21,42,.75));border:1px solid var(--line);border-radius:var(--r);
+  padding:28px;overflow:hidden;transition:border-color .4s,transform .5s var(--ease),box-shadow .5s}
+.card::before{content:'';position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .4s;
+  background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(0,212,255,.12),transparent 45%)}
+.card:hover{border-color:var(--line2);transform:translateY(-6px);box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.card:hover::before{opacity:1}
+.stack .card h3{font-size:1rem;color:#fff;margin-bottom:6px;display:flex;align-items:center;gap:10px}
+.stack .card h3 .idx{font-family:var(--mono);font-size:.7rem;color:var(--cyan)}
+.stack .card p{font-size:.82rem;color:var(--muted);margin-bottom:20px}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{font-family:var(--mono);font-size:.72rem;color:var(--ice);padding:6px 11px;border-radius:8px;border:1px solid var(--line);background:rgba(0,212,255,.04);
+  display:inline-flex;align-items:center;gap:7px;transition:border-color .3s,background .3s,transform .3s var(--ease)}
+.pill:hover{border-color:var(--cyan);background:rgba(0,212,255,.1);transform:translateY(-2px)}
+.pill i{width:7px;height:7px;border-radius:50%;background:var(--c,var(--cyan))}
+.lvl{display:flex;gap:4px;margin-left:auto}
+.lvl b{width:14px;height:4px;border-radius:2px;background:var(--line2)}
+.lvl b.on{background:var(--cyan);box-shadow:0 0 8px rgba(0,212,255,.6)}
+.row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px dashed var(--line);font-size:.86rem;color:var(--ice)}
+.row:last-child{border-bottom:none}
+.row small{font-family:var(--mono);color:var(--muted);font-size:.66rem}
 
-/* ── Experience Timeline ── */
-.timeline{position:relative;padding-left:32px;max-width:820px;margin:0 auto}
-.timeline::before{content:'';position:absolute;left:0;top:8px;bottom:0;width:2px;
-  background:linear-gradient(180deg,var(--cyan),rgba(0,212,255,.1))}
-.tl-item{position:relative;margin-bottom:44px}
-.tl-item:last-child{margin-bottom:0}
-.tl-dot{position:absolute;left:-39px;top:6px;width:14px;height:14px;border-radius:50%;
-  background:var(--bg);border:2px solid var(--cyan);box-shadow:0 0 12px rgba(0,212,255,.5);
-  transition:all .3s}
-.tl-item:hover .tl-dot{background:var(--cyan);box-shadow:0 0 20px rgba(0,212,255,.8)}
-.tl-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;
-  padding:22px 26px;transition:all .3s}
-.tl-item:hover .tl-card{border-color:rgba(0,212,255,.25);transform:translateX(4px);box-shadow:var(--glow)}
-.tl-header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:10px;flex-wrap:wrap}
-.tl-title{font-size:.98rem;font-weight:700;color:#fff}
-.tl-company{font-size:.8rem;color:var(--cyan);font-family:'Share Tech Mono',monospace;margin-top:2px}
-.tl-period{font-size:.7rem;font-family:'Share Tech Mono',monospace;color:var(--muted);
-  background:rgba(0,212,255,.06);border:1px solid var(--border);padding:3px 12px;
-  border-radius:20px;white-space:nowrap;flex-shrink:0}
-.tl-desc{font-size:.82rem;color:var(--muted);line-height:1.75;margin-bottom:14px}
-.tl-tags{display:flex;flex-wrap:wrap;gap:6px}
-.tl-tag{font-size:.63rem;padding:3px 9px;border-radius:4px;background:rgba(0,212,255,.06);
-  color:var(--cyan2);border:1px solid rgba(0,212,255,.12);font-family:'Share Tech Mono',monospace}
-/* ── Contact ── */
-.contact-inner{max-width:600px;margin:0 auto;text-align:center}
-.contact-inner p{font-size:.92rem;color:var(--muted);line-height:1.85;margin-bottom:40px}
-.contact-links{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
-.contact-link{display:inline-flex;align-items:center;gap:9px;padding:14px 32px;border-radius:8px;
-  font-size:.84rem;font-weight:600;border:1px solid rgba(0,212,255,.25);color:var(--cyan);
-  transition:all .3s;letter-spacing:.04em}
-.contact-link:hover{background:var(--cyan);color:#020c1b;border-color:var(--cyan);
-  transform:translateY(-3px);box-shadow:0 10px 30px rgba(0,212,255,.35)}
+/* ───────── cyber areas ───────── */
+.areas{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.area{background:var(--bg);padding:30px 26px;position:relative;transition:background .4s;min-height:230px;display:flex;flex-direction:column}
+.area::after{content:'';position:absolute;left:0;top:0;height:2px;width:100%;background:var(--cyan);transform:scaleX(0);transform-origin:left;transition:transform .6s var(--ease)}
+.area:hover{background:var(--bg2)}
+.area:hover::after{transform:scaleX(1)}
+.area .num{font-family:var(--mono);font-size:.72rem;color:var(--dim);margin-bottom:22px;transition:color .3s}
+.area:hover .num{color:var(--cyan)}
+.area svg{width:30px;height:30px;stroke:var(--cyan);fill:none;stroke-width:1.5;margin-bottom:18px;transition:transform .5s var(--ease)}
+.area:hover svg{transform:scale(1.15) rotate(-6deg)}
+.area h4{color:#fff;font-size:.98rem;margin-bottom:8px}
+.area p{font-size:.8rem;color:var(--muted);line-height:1.65;flex:1}
+.area .badge{align-self:flex-start;margin-top:16px;font-family:var(--mono);font-size:.62rem;letter-spacing:.1em;color:var(--cyan);border:1px solid var(--line2);padding:3px 10px;border-radius:20px}
 
-/* ── Footer ── */
-footer{position:relative;z-index:1;text-align:center;padding:32px 20px;
-  border-top:1px solid var(--border);color:var(--muted);font-size:.74rem}
-footer span{color:var(--cyan)}
+/* ───────── featured projects ───────── */
+.feat{display:flex;flex-direction:column;gap:30px}
+.case{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:rgba(6,21,42,.7);
+  transition:border-color .4s,box-shadow .5s;position:relative}
+.case:hover{border-color:var(--line2);box-shadow:0 30px 80px rgba(0,0,0,.5),0 0 60px rgba(0,212,255,.06)}
+.case:nth-child(even) .case-vis{order:2}
+.case-vis{position:relative;min-height:330px;background:radial-gradient(ellipse at 30% 20%,rgba(0,212,255,.12),transparent 60%),#04101f;
+  border-right:1px solid var(--line);display:flex;align-items:center;justify-content:center;padding:34px;overflow:hidden}
+.case:nth-child(even) .case-vis{border-right:none;border-left:1px solid var(--line)}
+.case-vis::before{content:'';position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:28px 28px;opacity:.5;mask-image:radial-gradient(circle at center,#000,transparent 80%)}
+.flow{position:relative;width:100%;display:flex;flex-direction:column;gap:14px;font-family:var(--mono)}
+.flow-row{display:flex;align-items:center;gap:10px;justify-content:center}
+.node{border:1px solid var(--line2);background:rgba(2,12,27,.9);color:var(--ice);font-size:.7rem;padding:9px 12px;border-radius:9px;text-align:center;
+  white-space:nowrap;transition:border-color .3s,box-shadow .3s,transform .4s var(--ease)}
+.node small{display:block;color:var(--muted);font-size:.58rem;margin-top:2px}
+.node.hot{border-color:var(--cyan);box-shadow:0 0 24px rgba(0,212,255,.25)}
+.case:hover .node{transform:translateY(-2px)}
+.wire{flex:0 0 34px;height:1px;background:repeating-linear-gradient(90deg,var(--cyan) 0 6px,transparent 6px 12px);background-size:24px 1px;animation:flow 1s linear infinite;opacity:.8}
+.wire.v{width:1px;height:20px;flex:none;margin:0 auto;background:repeating-linear-gradient(180deg,var(--cyan) 0 6px,transparent 6px 12px);background-size:1px 24px;animation:flowv 1s linear infinite}
+@keyframes flow{to{background-position:24px 0}}
+@keyframes flowv{to{background-position:0 24px}}
+.case-body{padding:42px 44px;display:flex;flex-direction:column}
+.case-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;gap:12px;flex-wrap:wrap}
+.case-cat{font-family:var(--mono);font-size:.68rem;color:var(--cyan);letter-spacing:.14em;text-transform:uppercase}
+.status{font-family:var(--mono);font-size:.64rem;padding:4px 10px;border-radius:20px;border:1px solid;display:inline-flex;align-items:center;gap:6px}
+.status::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
+.status.ok{color:var(--green);border-color:rgba(74,222,128,.3)}
+.status.soon{color:var(--amber);border-color:rgba(251,191,36,.3)}
+.case h3{font-family:var(--mono);font-size:1.6rem;color:#fff;font-weight:700;letter-spacing:-.02em;margin-bottom:12px}
+.case p{color:var(--muted);font-size:.92rem;line-height:1.8;margin-bottom:22px}
+.case ul{list-style:none;display:grid;gap:9px;margin-bottom:26px}
+.case li{font-size:.84rem;color:var(--text);display:flex;gap:10px}
+.case li::before{content:'▹';color:var(--cyan)}
+.case-foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-family:var(--mono);font-size:.66rem;color:var(--cyan2);padding:4px 9px;border-radius:6px;background:rgba(0,212,255,.06);border:1px solid var(--line)}
+.links{display:flex;gap:10px}
+.lnk{font-family:var(--mono);font-size:.74rem;color:var(--ice);display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:8px;border:1px solid var(--line2);
+  transition:background .3s,color .3s,border-color .3s;cursor:pointer;background:transparent}
+.lnk:hover{background:var(--cyan);color:var(--bg);border-color:var(--cyan)}
+.lnk[aria-disabled=true]{opacity:.45;pointer-events:none}
 
-/* ── Reveal ── */
-.reveal{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s ease}
-.reveal.visible{opacity:1;transform:none}
-.reveal-delay-1{transition-delay:.12s}
-.reveal-delay-2{transition-delay:.24s}
-.reveal-delay-3{transition-delay:.36s}
+/* ───────── more projects ───────── */
+.more-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;margin:110px 0 34px}
+.more-head h3{font-size:1.6rem;color:#fff;letter-spacing:-.02em}
+.filters{display:flex;gap:6px;flex-wrap:wrap;position:relative;padding:5px;border:1px solid var(--line);border-radius:12px;background:rgba(6,21,42,.6)}
+.filters button{position:relative;z-index:1;font-family:var(--mono);font-size:.72rem;color:var(--muted);background:none;border:none;padding:8px 14px;border-radius:8px;cursor:pointer;transition:color .3s}
+.filters button.on{color:var(--bg)}
+.filters .pillbg{position:absolute;z-index:0;top:5px;height:calc(100% - 10px);border-radius:8px;background:var(--cyan);transition:left .5s var(--ease),width .5s var(--ease)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.proj{display:flex;flex-direction:column;transition:opacity .45s var(--ease),transform .55s var(--ease),border-color .4s,box-shadow .5s}
+.proj.out{opacity:0;transform:scale(.92);pointer-events:none}
+.proj.gone{display:none}
+.proj .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+.proj .ico{width:42px;height:42px;border-radius:10px;border:1px solid var(--line2);display:grid;place-items:center;background:rgba(0,212,255,.05)}
+.proj .ico svg{width:20px;height:20px;stroke:var(--cyan);fill:none;stroke-width:1.6}
+.proj .arrow{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;color:var(--cyan);transition:transform .5s var(--ease),background .3s,color .3s}
+.proj:hover .arrow{transform:rotate(-45deg);background:var(--cyan);color:var(--bg)}
+.proj h4{color:#fff;font-size:1.02rem;margin-bottom:8px}
+.proj p{font-size:.82rem;color:var(--muted);line-height:1.7;flex:1;margin-bottom:20px}
 
-@keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
-@keyframes fadeDown{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:none}}
+/* ───────── timeline ───────── */
+.tline{position:relative;max-width:860px;margin:0 auto;padding-left:44px}
+.tline .rail{position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.tline .rail i{position:absolute;left:0;top:0;width:100%;height:100%;background:linear-gradient(var(--cyan),#0a4a6a);transform-origin:top;transform:scaleY(0);box-shadow:0 0 12px var(--cyan)}
+.job{position:relative;margin-bottom:34px}
+.job:last-child{margin-bottom:0}
+.job .dot{position:absolute;left:-43px;top:26px;width:16px;height:16px;border-radius:50%;background:var(--bg);border:2px solid var(--dim);transition:border-color .4s,box-shadow .4s,background .4s}
+.job.lit .dot{border-color:var(--cyan);box-shadow:0 0 0 6px rgba(0,212,255,.1),0 0 18px var(--cyan)}
+.job .card{padding:26px 30px}
+.job-h{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:12px}
+.job-h h4{color:#fff;font-size:1.05rem}
+.job-h .co{font-family:var(--mono);font-size:.76rem;color:var(--cyan);margin-top:3px}
+.period{font-family:var(--mono);font-size:.7rem;color:var(--cyan2);border:1px solid var(--line2);padding:4px 12px;border-radius:20px;height:max-content;white-space:nowrap}
+.job p{font-size:.88rem;color:var(--muted);line-height:1.8;margin-bottom:16px}
 
-@media(max-width:900px){
-  .about-grid{grid-template-columns:1fr}
-  .cyber-grid{grid-template-columns:repeat(2,1fr)}
-  .projects-grid{grid-template-columns:repeat(2,1fr)}
-  .skills-grid{grid-template-columns:1fr}
-  .stats-inner{grid-template-columns:repeat(2,1fr)}
-  .lang-grid{grid-template-columns:repeat(2,1fr)}
+/* ───────── contact ───────── */
+.contact{text-align:center;max-width:820px;margin:0 auto}
+.contact h2{font-size:clamp(2.6rem,7vw,5.4rem)}
+.contact p{color:var(--muted);margin:24px auto 44px;max-width:540px;font-size:1rem}
+.contact .hero-btns{justify-content:center}
+footer{position:relative;z-index:2;border-top:1px solid var(--line);padding:30px 6%;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  font-family:var(--mono);font-size:.72rem;color:var(--dim)}
+footer a{color:var(--muted)}footer a:hover{color:var(--cyan)}
+
+/* ───────── modal ───────── */
+dialog{margin:auto;border:1px solid var(--line2);border-radius:20px;background:linear-gradient(180deg,#071a31,#030f1e);color:var(--text);
+  width:min(760px,92vw);max-height:88vh;padding:0;box-shadow:0 50px 140px rgba(0,0,0,.7),0 0 80px rgba(0,212,255,.1);overflow:hidden}
+dialog::backdrop{background:rgba(1,6,14,.72);backdrop-filter:blur(6px)}
+dialog[open]{animation:dlgIn .55s var(--ease)}
+dialog[open]::backdrop{animation:fade .4s ease}
+@keyframes dlgIn{from{opacity:0;transform:translateY(30px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}}
+dialog.closing{animation:dlgOut .3s var(--ease2) forwards}
+@keyframes dlgOut{to{opacity:0;transform:translateY(20px) scale(.97)}}
+.dlg-head{display:flex;justify-content:space-between;align-items:center;padding:22px 28px;border-bottom:1px solid var(--line)}
+.dlg-head h3{font-family:var(--mono);color:#fff;font-size:1.25rem}
+.x{width:38px;height:38px;border-radius:10px;border:1px solid var(--line2);background:transparent;color:var(--cyan);font-size:1.1rem;cursor:pointer;transition:background .3s,color .3s,transform .4s var(--ease)}
+.x:hover{background:var(--cyan);color:var(--bg);transform:rotate(90deg)}
+.dlg-body{padding:26px 28px 30px;overflow:auto;max-height:calc(88vh - 84px)}
+.dlg-body h5{font-family:var(--mono);font-size:.7rem;color:var(--cyan);letter-spacing:.16em;text-transform:uppercase;margin:24px 0 10px}
+.dlg-body h5:first-child{margin-top:0}
+.dlg-body p,.dlg-body li{font-size:.9rem;line-height:1.8;color:var(--text)}
+.dlg-body ul{padding-left:18px}
+.dlg-body li::marker{color:var(--cyan)}
+.dlg-body pre{background:#020a15;border:1px solid var(--line);border-radius:10px;padding:16px;font-family:var(--mono);font-size:.76rem;color:var(--cyan2);overflow:auto;line-height:1.7}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:14px;background:rgba(0,212,255,.03)}
+.kpi b{display:block;font-size:1.4rem;color:#fff}
+.kpi span{font-family:var(--mono);font-size:.64rem;color:var(--muted);letter-spacing:.08em}
+
+/* ───────── responsive ───────── */
+@media(max-width:1020px){
+  #hero{grid-template-columns:1fr;text-align:left;padding-top:120px}
+  .hero-art{width:min(80%,400px);order:-1}
+  .about{grid-template-columns:1fr}.term{position:relative;top:0}
+  .stack{grid-template-columns:1fr 1fr}
+  .areas{grid-template-columns:repeat(2,1fr)}
+  .case{grid-template-columns:1fr}.case:nth-child(even) .case-vis{order:0;border-left:none}
+  .case-vis{border-right:none;border-bottom:1px solid var(--line)}
+  .grid{grid-template-columns:1fr 1fr}
 }
-@media(max-width:600px){
-  .nav-links{display:none}
-  .projects-grid{grid-template-columns:1fr}
-  .cyber-grid{grid-template-columns:1fr}
-  .lang-grid{grid-template-columns:1fr}
-  .stats-inner{grid-template-columns:repeat(2,1fr)}
+@media(max-width:760px){
+  .section{padding:96px 16px}
+  nav{padding:0 16px}
+  #hero{padding:100px 16px 90px}
+  .burger{display:block}
+  .nav-links{position:fixed;inset:0;flex-direction:column;justify-content:center;gap:26px;background:rgba(2,12,27,.97);backdrop-filter:blur(14px);
+    clip-path:circle(0 at calc(100% - 37px) 34px);transition:clip-path .7s var(--ease2);z-index:205}
+  body.menu-open .nav-links{clip-path:circle(150% at calc(100% - 37px) 34px)}
+  body.menu-open nav{backdrop-filter:none;-webkit-backdrop-filter:none;transform:none}
+  .nav-links a{font-size:1.4rem;color:var(--ice)}
+  .stack,.grid,.areas{grid-template-columns:1fr}
+  .case-body{padding:30px 22px}.case-vis{min-height:260px;padding:22px 12px}
+  .node{font-size:.62rem;padding:7px 8px}.wire{flex-basis:16px}
+  .facts{grid-template-columns:1fr}
+  .kpis{grid-template-columns:1fr}
+  .hero-meta{gap:26px}
+  .chip-float{font-size:.62rem}
+  .scroll-hint{display:none}
+  .cf2{right:-2%}
+  .tline{padding-left:34px}.job .dot{left:-33px}
+  .job .card{padding:22px}
 }
-</style></head>
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+  .rv,.hero-anim>*{opacity:1!important;transform:none!important}
+  .rv-clip{clip-path:none!important}
+  .line-mask>span{transform:none!important}
+}
+</style>
+</head>
 <body>
-<div id="progress"></div>
-<canvas id="webgl"></canvas>
+<a class="skip" href="#main">Pular para o conteúdo</a>
 
-<nav>
-  <div class="nav-logo">_<span>Lucas</span>.dev</div>
-  <ul class="nav-links">
-    <li><a href="#about">Sobre</a></li>
-    <li><a href="#skills">Skills</a></li>
-    <li><a href="#cyber">Segurança</a></li>
-    <li><a href="#experience">Experiência</a></li>
-    <li><a href="#projects">Projetos</a></li>
-    <li><a href="#contact" class="nav-cta">Contato</a></li>
-  </ul>
-</nav>
-
-<!-- ── HERO ── -->
-<section id="hero">
-  <div class="hero-tag">_ disponível para projetos e oportunidades</div>
-  <div class="hero-name">
-    <span class="glitch" data-text="Lucas">Lucas</span><span class="hero-dot">.</span>
-  </div>
-  <div class="hero-role"><span id="typed"></span><span class="cursor">_</span></div>
-  <p class="hero-desc">Analista de TI N3 especializado em <strong style="color:#fff">cibersegurança</strong>, hardening de infraestrutura e automação com Python, Go, PowerShell e PHP.</p>
-  <div class="hero-btns">
-    <a href="#projects" class="btn btn-primary">Ver Projetos</a>
-    <a href="https://github.com/Luca-css" target="_blank" class="btn btn-outline">GitHub</a>
-  </div>
-  <div class="hero-scroll"><span class="scroll-txt">scroll</span><div class="scroll-line"></div></div>
-</section>
-
-<!-- ── STATS BAR ── -->
-<div id="stats-bar">
-  <div class="stats-inner">
-    <div class="stat-item reveal">
-      <div class="stat-num"><span class="count" data-target="19">0</span><span class="stat-plus">+</span></div>
-      <div class="stat-label">Repositórios</div>
-    </div>
-    <div class="stat-item reveal reveal-delay-1">
-      <div class="stat-num"><span class="count" data-target="9">0</span><span class="stat-plus">+</span></div>
-      <div class="stat-label">Linguagens</div>
-    </div>
-    <div class="stat-item reveal reveal-delay-2">
-      <div class="stat-num"><span class="count" data-target="5">0</span><span class="stat-plus">+</span></div>
-      <div class="stat-label">Anos de Experiência</div>
-    </div>
-    <div class="stat-item reveal reveal-delay-3">
-      <div class="stat-num"><span class="count" data-target="8">0</span></div>
-      <div class="stat-label">Áreas de Segurança</div>
-    </div>
+<div id="boot" aria-hidden="true">
+  <div class="boot-box">
+    <div id="bootLines"></div>
+    <div class="boot-bar"><i id="bootBar"></i></div>
+    <div class="boot-skip">CLIQUE OU PRESSIONE QUALQUER TECLA PARA PULAR</div>
   </div>
 </div>
 
-<!-- ── ABOUT ── -->
-<section id="about" class="section section-alt">
-  <div class="section-inner">
-    <div class="s-label">sobre mim</div>
-    <h2>Quem sou <span>eu</span></h2>
-    <div class="about-grid reveal">
-      <div class="about-text">
-        <p>Sou <strong>Analista de TI N3 Sênior</strong> com sólida experiência em <strong>cibersegurança ofensiva e defensiva</strong>, segurança de infraestrutura e desenvolvimento de ferramentas internas.</p>
-        <p>Atuo na interseção entre segurança e engenharia: construo ferramentas de <strong>threat hunting, SIEM, resposta a incidentes e auditoria</strong> que automatizam o que antes era feito manualmente.</p>
-        <p>Trabalho com ambientes <strong>Windows Server, Active Directory e Linux</strong> em produção, aplicando hardening baseado em CIS Benchmarks, análise forense digital e resposta a incidentes.</p>
-        <ul class="info-list">
-          <li><span class="info-label">cargo</span><span>Analista de TI N3</span></li>
-          <li><span class="info-label">empresa</span><span>TrustIT - Confiança e Tecnologia</span></li>
-          <li><span class="info-label">local</span><span>Brasil 🇧🇷</span></li>
-          <li><span class="info-label">foco</span><span>Cibersegurança · Automação · Dev</span></li>
-          <li><span class="info-label">github</span><a href="https://github.com/Luca-css">github.com/Luca-css</a></li>
-        </ul>
+<canvas id="webgl" aria-hidden="true"></canvas>
+<div class="grid-bg" aria-hidden="true"></div>
+<div class="noise" aria-hidden="true"></div>
+<div class="cur-dot" aria-hidden="true"></div><div class="cur-ring" aria-hidden="true"></div>
+<div id="progress" aria-hidden="true"></div>
+
+<nav id="nav" aria-label="Principal">
+  <a href="#hero" class="logo" aria-label="Início"><img src="assets/avatar.png" alt="" width="30" height="30"/><span>lucas<b>@</b>arcane<b>:~$</b></span></a>
+  <ul class="nav-links" id="menu">
+    <li><a href="#about"><span class="n">01.</span>Sobre</a></li>
+    <li><a href="#stack"><span class="n">02.</span>Stack</a></li>
+    <li><a href="#security"><span class="n">03.</span>Segurança</a></li>
+    <li><a href="#projects"><span class="n">04.</span>Projetos</a></li>
+    <li><a href="#experience"><span class="n">05.</span>Trajetória</a></li>
+    <li><a href="#contact" class="nav-cta">Contato</a></li>
+  </ul>
+  <button class="burger" id="burger" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
+</nav>
+
+<main id="main">
+
+<!-- ═════════ HERO ═════════ -->
+<section id="hero">
+  <div class="hero-anim">
+    <div class="hero-tag" style="--i:0"><span class="pulse"></span>disponível para projetos e oportunidades</div>
+    <h1 class="hero-name" style="--i:1"><span data-scramble>Lucas</span><br/><span class="accent" data-scramble>Santos.</span></h1>
+    <div class="hero-role" style="--i:2"><span class="pr">❯</span> <span id="typed"></span><span class="caret"></span></div>
+    <p class="hero-desc" style="--i:3">Analista de TI N3 que constrói <strong>ferramentas de segurança, automação e sistemas</strong> que rodam em produção, em <strong>Go</strong>, <strong>Python</strong> e <strong>TypeScript</strong>, com testes, CI e observabilidade desde o primeiro commit.</p>
+    <div class="hero-btns" style="--i:4">
+      <a href="#projects" class="btn btn-solid magnetic">Ver projetos <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <a href="https://github.com/Luca-css" target="_blank" rel="noopener" class="btn magnetic">GitHub <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+    </div>
+    <div class="hero-meta" style="--i:5">
+      <div class="hm"><b><span class="count" data-target="23">0</span><sup>+</sup></b><span>repositórios</span></div>
+      <div class="hm"><b><span class="count" data-target="270">0</span><sup>+</sup></b><span>testes automatizados</span></div>
+      <div class="hm"><b><span class="count" data-target="8">0</span><sup>+</sup></b><span>anos em TI</span></div>
+    </div>
+  </div>
+  <div class="hero-art" id="heroArt">
+    <div class="orb-ring r1"></div><div class="orb-ring r2"></div>
+    <div class="avatar-wrap" id="avatar"><img src="assets/avatar.svg" alt="Avatar: mago-hacker encapuzado com olhos ciano e cristal no peito" width="400" height="400"/></div>
+    <div class="chip-float cf1"><i style="background:#00ADD8"></i>go build ./...</div>
+    <div class="chip-float cf2"><i style="background:#3776AB"></i>pytest ✓ 112</div>
+    <div class="chip-float cf3"><i style="background:#3178C6"></i>tsc --strict</div>
+  </div>
+  <a href="#about" class="scroll-hint" aria-label="Rolar para baixo">SCROLL<i></i></a>
+</section>
+
+<div class="marquee" aria-hidden="true">
+  <div class="mq-track">
+    <span>Go</span><span>Python</span><span>TypeScript</span><span>PowerShell</span><span>Rust</span><span>FastAPI</span><span>Fastify</span><span>Docker</span><span>GitHub Actions</span><span>Prometheus</span><span>Active Directory</span><span>Linux</span><span>MITRE ATT&amp;CK</span><span>SIEM</span>
+    <span>Go</span><span>Python</span><span>TypeScript</span><span>PowerShell</span><span>Rust</span><span>FastAPI</span><span>Fastify</span><span>Docker</span><span>GitHub Actions</span><span>Prometheus</span><span>Active Directory</span><span>Linux</span><span>MITRE ATT&amp;CK</span><span>SIEM</span>
+  </div>
+</div>
+
+<!-- ═════════ ABOUT ═════════ -->
+<section id="about" class="section">
+  <div class="wrap">
+    <div class="s-head">
+      <div class="s-label rv">01 · SOBRE</div>
+      <h2 class="rv-group"><span class="line-mask"><span>Segurança e engenharia</span></span><span class="line-mask" style="--i:1"><span>no <em>mesmo</em> terminal.</span></span></h2>
+    </div>
+    <div class="about">
+      <div>
+        <p class="rv">Sou <strong>Analista de TI N3</strong> com experiência em <strong>cibersegurança ofensiva e defensiva</strong>, segurança de infraestrutura e desenvolvimento de ferramentas internas.</p>
+        <p class="rv" style="--i:1">Atuo na interseção entre segurança e engenharia: construo ferramentas de <strong>detecção, SIEM, resposta a incidentes e automação de operações</strong> que substituem trabalho manual por pipelines testados e observáveis.</p>
+        <p class="rv" style="--i:2">No dia a dia opero ambientes <strong>Windows Server, Active Directory e Linux</strong> em produção, aplicando hardening baseado em CIS Benchmarks, análise forense e resposta a incidentes.</p>
+        <dl class="facts rv" style="--i:3">
+          <div class="fact"><dt>cargo</dt><dd>Analista de TI N3</dd></div>
+          <div class="fact"><dt>empresa</dt><dd>TrustIT · Confiança e Tecnologia</dd></div>
+          <div class="fact"><dt>foco</dt><dd>Segurança · Automação · Sistemas</dd></div>
+          <div class="fact"><dt>local</dt><dd>Brasil</dd></div>
+        </dl>
       </div>
-      <div class="terminal">
-        <div class="terminal-bar">
-          <span class="t-dot t-red"></span><span class="t-dot t-yel"></span><span class="t-dot t-grn"></span>
-          <span class="t-title">profile.json</span>
+      <div class="term rv rv-r" id="term">
+        <div class="term-bar"><i></i><i></i><i></i><span>~/lucas — zsh</span></div>
+        <div class="term-body" id="termBody">
+          <div class="tl"><span class="p">❯</span> whoami --verbose</div>
+          <div class="tl"><span class="c"># perfil técnico</span></div>
+          <div class="tl"><span class="k">role</span>:    <span class="s">"Analista de TI N3"</span></div>
+          <div class="tl"><span class="k">focus</span>:   [<span class="s">"SOC"</span>, <span class="s">"DFIR"</span>, <span class="s">"Threat Hunting"</span>]</div>
+          <div class="tl"><span class="k">builds</span>:  [<span class="s">"SIEM"</span>, <span class="s">"pipelines"</span>, <span class="s">"APIs"</span>]</div>
+          <div class="tl"><span class="k">langs</span>:   [<span class="s">"Go"</span>, <span class="s">"Python"</span>, <span class="s">"TypeScript"</span>]</div>
+          <div class="tl"><span class="k">ops</span>:     [<span class="s">"PowerShell"</span>, <span class="s">"Bash"</span>, <span class="s">"Docker"</span>]</div>
+          <div class="tl"><span class="k">infra</span>:   [<span class="s">"Windows Server"</span>, <span class="s">"AD"</span>, <span class="s">"Linux"</span>]</div>
+          <div class="tl">&nbsp;</div>
+          <div class="tl"><span class="p">❯</span> make test lint</div>
+          <div class="tl"><span class="y">▸</span> 270+ tests passed · <span class="s">0 lint issues</span></div>
+          <div class="tl"><span class="p">❯</span> status</div>
+          <div class="tl"><span class="s">● online</span> — aberto a oportunidades<span class="caret"></span></div>
         </div>
-        <span class="cm">// perfil técnico</span><br/>
-        <span class="kw">class</span> <span class="cl">Lucas</span> {<br/>
-        &nbsp;&nbsp;<span class="cy">cargo</span>    = <span class="st">"Analista TI N3"</span><br/>
-        &nbsp;&nbsp;<span class="cy">nivel</span>    = <span class="st">"Sênior"</span><br/>
-        &nbsp;&nbsp;<span class="cy">foco</span>     = [<br/>
-        &nbsp;&nbsp;&nbsp;&nbsp;<span class="st">"Cibersegurança"</span>,<span class="st">"SOC"</span>,<br/>
-        &nbsp;&nbsp;&nbsp;&nbsp;<span class="st">"Pentest"</span>,<span class="st">"DFIR"</span>,<br/>
-        &nbsp;&nbsp;&nbsp;&nbsp;<span class="st">"Threat Hunting"</span><br/>
-        &nbsp;&nbsp;]<br/>
-        &nbsp;&nbsp;<span class="cy">stack</span>    = [<br/>
-        &nbsp;&nbsp;&nbsp;&nbsp;<span class="st">"Python"</span>,<span class="st">"Go"</span>,<span class="st">"PHP"</span>,<br/>
-        &nbsp;&nbsp;&nbsp;&nbsp;<span class="st">"PowerShell"</span>,<span class="st">"Node.js"</span>,<span class="st">"Bash"</span><br/>
-        &nbsp;&nbsp;]<br/>
-        &nbsp;&nbsp;<span class="cy">infra</span>    = [<br/>
-        &nbsp;&nbsp;&nbsp;&nbsp;<span class="st">"Windows Server"</span>,<span class="st">"AD"</span>,<br/>
-        &nbsp;&nbsp;&nbsp;&nbsp;<span class="st">"Linux"</span>,<span class="st">"Zabbix"</span><br/>
-        &nbsp;&nbsp;]<br/>
-        &nbsp;&nbsp;<span class="cy">status</span>   = <span class="op">"🟢 disponível"</span><br/>
-        }
       </div>
     </div>
   </div>
 </section>
 
-<!-- ── SKILLS ── -->
-<section id="skills" class="section">
-  <div class="section-inner">
-    <div class="s-label">habilidades</div>
-    <h2>Stack <span>Técnica</span></h2>
-    <div class="skills-grid">
-      <div class="skill-card reveal reveal-delay-1">
-        <h4>⌨ Linguagens</h4>
-        <div class="skill-item"><div class="skill-name"><span>Python</span><span>95%</span></div><div class="skill-bar"><div class="skill-fill" data-w="95" style="background:linear-gradient(90deg,#3776ab,#00d4ff)"></div></div></div>
-        <div class="skill-item"><div class="skill-name"><span>PowerShell</span><span>90%</span></div><div class="skill-bar"><div class="skill-fill" data-w="90" style="background:linear-gradient(90deg,#5391fe,#00d4ff)"></div></div></div>
-        <div class="skill-item"><div class="skill-name"><span>Go</span><span>72%</span></div><div class="skill-bar"><div class="skill-fill" data-w="72" style="background:linear-gradient(90deg,#00acd7,#00d4ff)"></div></div></div>
-        <div class="skill-item"><div class="skill-name"><span>PHP</span><span>78%</span></div><div class="skill-bar"><div class="skill-fill" data-w="78" style="background:linear-gradient(90deg,#777bb4,#00d4ff)"></div></div></div>
-        <div class="skill-item"><div class="skill-name"><span>JavaScript / Node.js</span><span>70%</span></div><div class="skill-bar"><div class="skill-fill" data-w="70" style="background:linear-gradient(90deg,#f0db4f,#00d4ff)"></div></div></div>
-        <div class="skill-item"><div class="skill-name"><span>SQL / Bash</span><span>75%</span></div><div class="skill-bar"><div class="skill-fill" data-w="75" style="background:linear-gradient(90deg,#4ade80,#00d4ff)"></div></div></div>
+<!-- ═════════ STACK ═════════ -->
+<section id="stack" class="section">
+  <div class="wrap">
+    <div class="s-head">
+      <div class="s-label rv">02 · STACK</div>
+      <h2><span class="line-mask"><span>Ferramentas que uso</span></span><span class="line-mask" style="--i:1"><span>para <em>entregar</em>.</span></span></h2>
+      <p class="s-sub rv" style="--i:2">Linguagens adotadas por times de engenharia de alto nível para sistemas concorrentes, automação e APIs, escolhidas por camada.</p>
+    </div>
+    <div class="stack">
+      <div class="card rv" style="--i:0">
+        <h3><span class="idx">/01</span>Linguagens</h3><p>Sistemas, automação e APIs.</p>
+        <div class="row">Go<small>concorrência · CLIs</small><span class="lvl"><b class="on"></b><b class="on"></b><b class="on"></b><b class="on"></b><b></b></span></div>
+        <div class="row">Python<small>automação · APIs</small><span class="lvl"><b class="on"></b><b class="on"></b><b class="on"></b><b class="on"></b><b class="on"></b></span></div>
+        <div class="row">TypeScript<small>backend</small><span class="lvl"><b class="on"></b><b class="on"></b><b class="on"></b><b class="on"></b><b></b></span></div>
+        <div class="row">PowerShell<small>Windows ops</small><span class="lvl"><b class="on"></b><b class="on"></b><b class="on"></b><b class="on"></b><b class="on"></b></span></div>
+        <div class="row">Rust · Kotlin<small>ferramentas</small><span class="lvl"><b class="on"></b><b class="on"></b><b class="on"></b><b></b><b></b></span></div>
       </div>
-      <div class="skill-card reveal reveal-delay-2">
-        <h4>🔒 Segurança & Infra</h4>
-        <div class="skill-item"><div class="skill-name"><span>Windows Server</span><span>95%</span></div><div class="skill-bar"><div class="skill-fill" data-w="95"></div></div></div>
-        <div class="skill-item"><div class="skill-name"><span>Active Directory</span><span>90%</span></div><div class="skill-bar"><div class="skill-fill" data-w="90"></div></div></div>
-        <div class="skill-item"><div class="skill-name"><span>Cibersegurança</span><span>85%</span></div><div class="skill-bar"><div class="skill-fill" data-w="85"></div></div></div>
-        <div class="skill-item"><div class="skill-name"><span>Incident Response</span><span>88%</span></div><div class="skill-bar"><div class="skill-fill" data-w="88"></div></div></div>
-        <div class="skill-item"><div class="skill-name"><span>Threat Hunting</span><span>80%</span></div><div class="skill-bar"><div class="skill-fill" data-w="80"></div></div></div>
-        <div class="skill-item"><div class="skill-name"><span>Linux</span><span>75%</span></div><div class="skill-bar"><div class="skill-fill" data-w="75"></div></div></div>
+      <div class="card rv" style="--i:1">
+        <h3><span class="idx">/02</span>Backend &amp; Dados</h3><p>Serviços tipados, validados e testados.</p>
+        <div class="pills">
+          <span class="pill" style="--c:#009688"><i></i>FastAPI</span><span class="pill" style="--c:#e6f7ff"><i></i>Fastify</span>
+          <span class="pill" style="--c:#3178C6"><i></i>zod</span><span class="pill" style="--c:#e92063"><i></i>pydantic</span>
+          <span class="pill" style="--c:#7ecfff"><i></i>WebSocket</span><span class="pill" style="--c:#4169E1"><i></i>PostgreSQL</span>
+          <span class="pill" style="--c:#7ecfff"><i></i>SQLite</span><span class="pill" style="--c:#CC2927"><i></i>SQL Server</span>
+          <span class="pill" style="--c:#fbbf24"><i></i>JWT · RBAC</span><span class="pill" style="--c:#85ea2d"><i></i>OpenAPI</span>
+        </div>
       </div>
-      <div class="skill-card reveal reveal-delay-3">
-        <h4>🛠 Dev & Ferramentas</h4>
-        <div class="skill-item"><div class="skill-name"><span>Flask / REST API</span><span>82%</span></div><div class="skill-bar"><div class="skill-fill" data-w="82"></div></div></div>
-        <div class="skill-item"><div class="skill-name"><span>PHP + MySQL</span><span>78%</span></div><div class="skill-bar"><div class="skill-fill" data-w="78"></div></div></div>
-        <div class="skill-item"><div class="skill-name"><span>Node.js + WebSocket</span><span>70%</span></div><div class="skill-bar"><div class="skill-fill" data-w="70"></div></div></div>
-        <div class="skill-item"><div class="skill-name"><span>Git / GitHub Actions</span><span>85%</span></div><div class="skill-bar"><div class="skill-fill" data-w="85"></div></div></div>
-        <div class="skill-item"><div class="skill-name"><span>SQL Server / MySQL</span><span>75%</span></div><div class="skill-bar"><div class="skill-fill" data-w="75"></div></div></div>
-        <div class="skill-item"><div class="skill-name"><span>Docker</span><span>62%</span></div><div class="skill-bar"><div class="skill-fill" data-w="62"></div></div></div>
+      <div class="card rv" style="--i:2">
+        <h3><span class="idx">/03</span>DevOps &amp; Qualidade</h3><p>Do commit ao deploy, automatizado.</p>
+        <div class="pills">
+          <span class="pill" style="--c:#2496ED"><i></i>Docker</span><span class="pill" style="--c:#2088FF"><i></i>GitHub Actions</span>
+          <span class="pill" style="--c:#E6522C"><i></i>Prometheus</span><span class="pill" style="--c:#0f9"><i></i>pytest</span>
+          <span class="pill" style="--c:#729B1B"><i></i>Vitest</span><span class="pill" style="--c:#00ADD8"><i></i>golangci-lint</span>
+          <span class="pill" style="--c:#d7ff64"><i></i>ruff · mypy</span><span class="pill" style="--c:#4B32C3"><i></i>ESLint</span>
+          <span class="pill" style="--c:#F05032"><i></i>Git</span>
+        </div>
+      </div>
+      <div class="card rv" style="--i:0">
+        <h3><span class="idx">/04</span>Infraestrutura</h3><p>Ambientes corporativos em produção.</p>
+        <div class="pills">
+          <span class="pill" style="--c:#0078D4"><i></i>Windows Server</span><span class="pill" style="--c:#0078D4"><i></i>Active Directory</span>
+          <span class="pill" style="--c:#FCC624"><i></i>Linux</span><span class="pill" style="--c:#CC0000"><i></i>Zabbix</span>
+          <span class="pill" style="--c:#7ecfff"><i></i>GPO</span><span class="pill" style="--c:#7ecfff"><i></i>Redes · VLAN</span>
+        </div>
+      </div>
+      <div class="card rv" style="--i:1">
+        <h3><span class="idx">/05</span>Segurança</h3><p>Detecção, resposta e ofensiva.</p>
+        <div class="pills">
+          <span class="pill" style="--c:#005571"><i></i>Elastic SIEM</span><span class="pill" style="--c:#00a9e5"><i></i>Wazuh</span>
+          <span class="pill" style="--c:#ef4444"><i></i>MITRE ATT&amp;CK</span><span class="pill" style="--c:#1679A7"><i></i>Wireshark</span>
+          <span class="pill" style="--c:#557C94"><i></i>Kali</span><span class="pill" style="--c:#2596CD"><i></i>Metasploit</span>
+          <span class="pill" style="--c:#FF6633"><i></i>Burp Suite</span>
+        </div>
+      </div>
+      <div class="card rv" style="--i:2">
+        <h3><span class="idx">/06</span>Práticas</h3><p>Como eu trabalho.</p>
+        <div class="pills">
+          <span class="pill"><i></i>Testes primeiro</span><span class="pill"><i></i>CI obrigatório</span>
+          <span class="pill"><i></i>Golden tests</span><span class="pill"><i></i>Clean architecture</span>
+          <span class="pill"><i></i>Least privilege</span><span class="pill"><i></i>LGPD by design</span>
+          <span class="pill"><i></i>Observabilidade</span>
+        </div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- ── CYBERSECURITY ── -->
-<section id="cyber" class="section section-alt">
-  <div class="section-inner">
-    <div class="s-label">cibersegurança</div>
-    <h2>Áreas de <span>Especialização</span></h2>
-    <div class="cyber-grid">
-      <div class="cyber-card reveal"><span class="icon">🔍</span><h4>Pentest & VAPT</h4><p>Testes de invasão, enumeração de vulnerabilidades e relatórios de risco em redes e sistemas</p><span class="level">Intermediário</span></div>
-      <div class="cyber-card reveal reveal-delay-1"><span class="icon">🛡️</span><h4>SOC / SIEM</h4><p>Monitoramento contínuo, correlação de eventos, detecção de ameaças e triagem de alertas</p><span class="level">Avançado</span></div>
-      <div class="cyber-card reveal reveal-delay-2"><span class="icon">🚨</span><h4>Incident Response</h4><p>Triagem forense, contenção, análise de malware e preservação de evidências digitais</p><span class="level">Avançado</span></div>
-      <div class="cyber-card reveal reveal-delay-3"><span class="icon">🔐</span><h4>Hardening</h4><p>Configuração segura CIS Benchmarks em Windows Server, AD, Linux e appliances</p><span class="level">Especialista</span></div>
-      <div class="cyber-card reveal"><span class="icon">🎯</span><h4>Threat Hunting</h4><p>Caça proativa a ameaças via IOC, análise comportamental e correlação de logs</p><span class="level">Avançado</span></div>
-      <div class="cyber-card reveal reveal-delay-1"><span class="icon">🌐</span><h4>Network Security</h4><p>Análise de tráfego, firewall, IDS/IPS, segmentação e monitoramento de rede</p><span class="level">Avançado</span></div>
-      <div class="cyber-card reveal reveal-delay-2"><span class="icon">📋</span><h4>Vuln Assessment</h4><p>Varredura e avaliação de vulnerabilidades com Nessus, OpenVAS e scripts customizados</p><span class="level">Avançado</span></div>
-      <div class="cyber-card reveal reveal-delay-3"><span class="icon">🖥️</span><h4>Active Directory</h4><p>Auditoria, hardening, GPOs, análise de caminhos de ataque e compliance do AD</p><span class="level">Especialista</span></div>
+<!-- ═════════ SECURITY ═════════ -->
+<section id="security" class="section">
+  <div class="wrap">
+    <div class="s-head">
+      <div class="s-label rv">03 · CIBERSEGURANÇA</div>
+      <h2><span class="line-mask"><span>Áreas de</span></span><span class="line-mask" style="--i:1"><span><em>especialização</em>.</span></span></h2>
+    </div>
+    <div class="areas rv rv-s">
+      <div class="area"><span class="num">01</span><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4M11 8v6M8 11h6"/></svg><h4>Pentest &amp; VAPT</h4><p>Testes de invasão, enumeração e relatórios de risco em redes e sistemas.</p><span class="badge">INTERMEDIÁRIO</span></div>
+      <div class="area"><span class="num">02</span><svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg><h4>SOC / SIEM</h4><p>Monitoramento contínuo, correlação de eventos e triagem de alertas.</p><span class="badge">AVANÇADO</span></div>
+      <div class="area"><span class="num">03</span><svg viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4"/><circle cx="12" cy="12" r="4"/></svg><h4>Incident Response</h4><p>Triagem forense, contenção e preservação de evidências digitais.</p><span class="badge">AVANÇADO</span></div>
+      <div class="area"><span class="num">04</span><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><h4>Hardening</h4><p>CIS Benchmarks em Windows Server, AD, Linux e appliances.</p><span class="badge">ESPECIALISTA</span></div>
+      <div class="area"><span class="num">05</span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg><h4>Threat Hunting</h4><p>Caça proativa por IOCs, análise comportamental e correlação de logs.</p><span class="badge">AVANÇADO</span></div>
+      <div class="area"><span class="num">06</span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><h4>Network Security</h4><p>Tráfego, firewall, IDS/IPS, segmentação e monitoramento.</p><span class="badge">AVANÇADO</span></div>
+      <div class="area"><span class="num">07</span><svg viewBox="0 0 24 24"><path d="M9 4h6l1 3H8zM6 7h12v13H6z"/><path d="M9 12h6M9 16h4"/></svg><h4>Vuln Assessment</h4><p>Varredura e priorização com Nessus, OpenVAS e scanners próprios.</p><span class="badge">AVANÇADO</span></div>
+      <div class="area"><span class="num">08</span><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><h4>Active Directory</h4><p>Auditoria, GPOs, caminhos de ataque e compliance do AD.</p><span class="badge">ESPECIALISTA</span></div>
     </div>
   </div>
 </section>
 
-<!-- ── PROJECTS ── -->
+<!-- ═════════ PROJECTS ═════════ -->
 <section id="projects" class="section">
-  <div class="section-inner">
-    <div class="s-label">projetos</div>
-    <h2>Trabalhos em <span>Destaque</span></h2>
-    <div class="projects-grid">
+  <div class="wrap">
+    <div class="s-head">
+      <div class="s-label rv">04 · PROJETOS</div>
+      <h2><span class="line-mask"><span>Estudos de caso</span></span><span class="line-mask" style="--i:1"><span>em <em>destaque</em>.</span></span></h2>
+      <p class="s-sub rv" style="--i:2">Cada projeto tem arquitetura em camadas, testes automatizados, lint estrito e pipeline de CI.</p>
+    </div>
 
-      <div class="project-card reveal"><div class="shine"></div>
-        <div class="project-top"><span class="project-icon">🛡️</span><div class="project-links"><a href="https://github.com/Luca-css/siem-dashboard" target="_blank">GitHub ↗</a></div></div>
-        <h3>SIEM Dashboard</h3>
-        <p>Dashboard de segurança em tempo real com WebSocket. Detecta brute force, logins fora do horário e privilege escalation. Eventos em streaming ao vivo.</p>
-        <div class="tags"><span class="tag">Node.js</span><span class="tag">WebSocket</span><span class="tag">SIEM</span><span class="tag">Security</span></div>
+    <div class="feat">
+      <article class="case rv">
+        <div class="case-vis"><div class="flow">
+          <div class="flow-row"><div class="node">file<small>tail</small></div><div class="node">syslog<small>udp/tcp</small></div><div class="node">http<small>ingest</small></div></div>
+          <div class="wire v"></div>
+          <div class="flow-row"><div class="node">parse</div><div class="wire"></div><div class="node hot">redact<small>LGPD</small></div><div class="wire"></div><div class="node">enrich</div></div>
+          <div class="wire v"></div>
+          <div class="flow-row"><div class="node">stdout</div><div class="node">file</div><div class="node">http</div><div class="node hot">/metrics<small>prometheus</small></div></div>
+        </div></div>
+        <div class="case-body">
+          <div class="case-top"><span class="case-cat">Sistemas · Go</span><span class="status soon">em publicação</span></div>
+          <h3>logpipe</h3>
+          <p>Pipeline de logs de alta vazão no estilo <em>sources → processors → sinks</em>, com backpressure, desligamento gracioso e redação de dados sensíveis.</p>
+          <ul><li>Canais com buffer e backpressure entre estágios</li><li>Redação de CPF, e-mail e tokens antes de sair do host</li><li>Métricas Prometheus por estágio e graceful shutdown</li></ul>
+          <div class="case-foot"><div class="tags"><span class="tag">Go</span><span class="tag">Prometheus</span><span class="tag">Docker</span></div>
+            <div class="links"><button class="lnk" data-case="logpipe">Detalhes</button><a class="lnk" aria-disabled="true">GitHub ↗</a></div></div>
+        </div>
+      </article>
+
+      <article class="case rv">
+        <div class="case-vis"><div class="flow">
+          <div class="flow-row"><div class="node hot">runbook.yaml</div></div>
+          <div class="wire v"></div>
+          <div class="flow-row"><div class="node">backup_db</div><div class="wire"></div><div class="node">rotate_logs</div></div>
+          <div class="wire v"></div>
+          <div class="flow-row"><div class="node">health_check<small>retry ×3</small></div><div class="wire"></div><div class="node hot">notify<small>plugin</small></div></div>
+          <div class="wire v"></div>
+          <div class="flow-row"><div class="node">history.db<small>execuções</small></div></div>
+        </div></div>
+        <div class="case-body">
+          <div class="case-top"><span class="case-cat">Automação · Python</span><span class="status soon">em publicação</span></div>
+          <h3>opsflow</h3>
+          <p>Motor de automação de operações de TI: runbooks declarativos em YAML executados como DAG assíncrono, com paralelismo máximo entre tarefas independentes.</p>
+          <ul><li>Ordenação topológica com detecção de ciclos</li><li>Retries com backoff exponencial e timeouts por tarefa</li><li>Sistema de plugins e histórico persistido · 112 testes</li></ul>
+          <div class="case-foot"><div class="tags"><span class="tag">Python</span><span class="tag">asyncio</span><span class="tag">YAML</span><span class="tag">Docker</span></div>
+            <div class="links"><button class="lnk" data-case="opsflow">Detalhes</button><a class="lnk" aria-disabled="true">GitHub ↗</a></div></div>
+        </div>
+      </article>
+
+      <article class="case rv">
+        <div class="case-vis"><div class="flow">
+          <div class="flow-row"><div class="node">Windows<small>EventLog</small></div><div class="node">Linux<small>auth.log</small></div><div class="node">firewall</div></div>
+          <div class="wire v"></div>
+          <div class="flow-row"><div class="node">ingest<small>pydantic</small></div><div class="wire"></div><div class="node hot">rules engine<small>YAML · MITRE</small></div></div>
+          <div class="wire v"></div>
+          <div class="flow-row"><div class="node">SQLite</div><div class="wire"></div><div class="node hot">WebSocket<small>alertas live</small></div><div class="wire"></div><div class="node">dashboard</div></div>
+        </div></div>
+        <div class="case-body">
+          <div class="case-top"><span class="case-cat">Segurança · Python</span><span class="status ok">CI passing</span></div>
+          <h3>siem-dashboard</h3>
+          <p>Mini-SIEM com motor de regras em YAML, janelas deslizantes de correlação e alertas em tempo real, mapeados para técnicas do MITRE ATT&amp;CK.</p>
+          <ul><li>Detecção de brute force, password spraying e escalonamento</li><li>Regras declarativas versionáveis e simulador de ataques</li><li>FastAPI + WebSocket · 80 testes · ruff e mypy limpos</li></ul>
+          <div class="case-foot"><div class="tags"><span class="tag">Python</span><span class="tag">FastAPI</span><span class="tag">WebSocket</span></div>
+            <div class="links"><button class="lnk" data-case="siem">Detalhes</button><a class="lnk" href="https://github.com/Luca-css/siem-dashboard" target="_blank" rel="noopener">GitHub ↗</a></div></div>
+        </div>
+      </article>
+
+      <article class="case rv">
+        <div class="case-vis"><div class="flow">
+          <div class="flow-row"><div class="node">request</div><div class="wire"></div><div class="node hot">blocklist<small>CIDR · onRequest</small></div><div class="wire"></div><div class="node">rate limit</div></div>
+          <div class="wire v"></div>
+          <div class="flow-row"><div class="node">JWT<small>HS256</small></div><div class="wire"></div><div class="node hot">RBAC</div><div class="wire"></div><div class="node">zod</div></div>
+          <div class="wire v"></div>
+          <div class="flow-row"><div class="node">auth</div><div class="node">threats</div><div class="node">alerts</div><div class="node">blocklist</div></div>
+        </div></div>
+        <div class="case-body">
+          <div class="case-top"><span class="case-cat">Backend · TypeScript</span><span class="status ok">CI passing</span></div>
+          <h3>security-api</h3>
+          <p>API REST de segurança com Fastify 5 em módulos isolados, autenticação JWT, controle de acesso por papéis e blocklist de redes aplicada antes de qualquer rota.</p>
+          <ul><li>Senhas com scrypt e tokens com expiração</li><li>Blocklist IPv4/IPv6 com CIDR e migrations versionadas</li><li>Validação zod e OpenAPI · 81 testes em Node 22 e 24</li></ul>
+          <div class="case-foot"><div class="tags"><span class="tag">TypeScript</span><span class="tag">Fastify</span><span class="tag">zod</span><span class="tag">SQLite</span></div>
+            <div class="links"><button class="lnk" data-case="api">Detalhes</button><a class="lnk" href="https://github.com/Luca-css/security-api" target="_blank" rel="noopener">GitHub ↗</a></div></div>
+        </div>
+      </article>
+
+      <article class="case rv">
+        <div class="case-vis"><div class="flow">
+          <div class="flow-row"><div class="node hot">10.0.0.0/24<small>CIDR</small></div><div class="wire"></div><div class="node">targets</div></div>
+          <div class="wire v"></div>
+          <div class="flow-row"><div class="node">worker</div><div class="node">worker</div><div class="node hot">pool<small>N goroutines</small></div><div class="node">worker</div><div class="node">worker</div></div>
+          <div class="wire v"></div>
+          <div class="flow-row"><div class="node">table</div><div class="node">JSON</div><div class="node">HTML</div></div>
+        </div></div>
+        <div class="case-body">
+          <div class="case-top"><span class="case-cat">Redes · Go</span><span class="status ok">CI passing</span></div>
+          <h3>network-scanner</h3>
+          <p>Scanner de rede concorrente com pool de workers limitado, parsing de CIDR com net/netip e relatórios em tabela, JSON e HTML.</p>
+          <ul><li>Concorrência controlada com cancelamento por contexto</li><li>Golden tests nos relatórios</li><li>Binários para Linux, macOS e Windows (amd64/arm64)</li></ul>
+          <div class="case-foot"><div class="tags"><span class="tag">Go</span><span class="tag">net/netip</span><span class="tag">Docker</span></div>
+            <div class="links"><button class="lnk" data-case="scanner">Detalhes</button><a class="lnk" href="https://github.com/Luca-css/network-scanner" target="_blank" rel="noopener">GitHub ↗</a></div></div>
+        </div>
+      </article>
+    </div>
+
+    <div class="more-head">
+      <h3 class="rv">Mais projetos</h3>
+      <div class="filters rv" id="filters" role="tablist" aria-label="Filtrar projetos">
+        <span class="pillbg"></span>
+        <button class="on" data-f="all" role="tab" aria-selected="true">todos</button>
+        <button data-f="sec" role="tab" aria-selected="false">segurança</button>
+        <button data-f="auto" role="tab" aria-selected="false">automação</button>
+        <button data-f="sys" role="tab" aria-selected="false">sistemas</button>
+        <button data-f="infra" role="tab" aria-selected="false">infra</button>
       </div>
+    </div>
 
-      <div class="project-card reveal reveal-delay-1"><div class="shine"></div>
-        <div class="project-top"><span class="project-icon">🚨</span><div class="project-links"><a href="https://github.com/Luca-css/incident-response-toolkit" target="_blank">GitHub ↗</a></div></div>
-        <h3>Incident Response Toolkit</h3>
-        <p>Triage forense automatizado em PowerShell. Coleta processos, conexões, autoruns, eventos e empacota evidências em ZIP para análise imediata.</p>
-        <div class="tags"><span class="tag">PowerShell</span><span class="tag">DFIR</span><span class="tag">Forensics</span><span class="tag">Windows</span></div>
-      </div>
-
-      <div class="project-card reveal reveal-delay-2"><div class="shine"></div>
-        <div class="project-top"><span class="project-icon">🎯</span><div class="project-links"><a href="https://github.com/Luca-css/threat-hunt-toolkit" target="_blank">GitHub ↗</a></div></div>
-        <h3>Threat Hunt Toolkit</h3>
-        <p>Caça a IOCs em Windows: hashes SHA-256 de processos, IPs maliciosos, persistência no registro e tarefas agendadas suspeitas. Relatório por severidade.</p>
-        <div class="tags"><span class="tag">Python</span><span class="tag">IOC</span><span class="tag">Threat Hunting</span><span class="tag">DFIR</span></div>
-      </div>
-
-      <div class="project-card reveal"><div class="shine"></div>
-        <div class="project-top"><span class="project-icon">🦠</span><div class="project-links"><a href="https://github.com/Luca-css/ransomware-detector" target="_blank">GitHub ↗</a></div></div>
-        <h3>Ransomware Detector</h3>
-        <p>Monitor comportamental em tempo real: criptografia em massa, extensões suspeitas, mass-rename, ransom notes e deleção de shadow copies.</p>
-        <div class="tags"><span class="tag">Python</span><span class="tag">Watchdog</span><span class="tag">Detection</span><span class="tag">Security</span></div>
-      </div>
-
-      <div class="project-card reveal reveal-delay-1"><div class="shine"></div>
-        <div class="project-top"><span class="project-icon">📜</span><div class="project-links"><a href="https://github.com/Luca-css/log-analyzer" target="_blank">GitHub ↗</a></div></div>
-        <h3>Log Analyzer</h3>
-        <p>Análise de Event Log com 8 regras de detecção: brute force, lateral movement, LOLBaS, privilege escalation. Timeline HTML com correlação.</p>
-        <div class="tags"><span class="tag">Python</span><span class="tag">SIEM</span><span class="tag">Event Log</span><span class="tag">Detection</span></div>
-      </div>
-
-      <div class="project-card reveal reveal-delay-2"><div class="shine"></div>
-        <div class="project-top"><span class="project-icon">🔥</span><div class="project-links"><a href="https://github.com/Luca-css/firewall-audit" target="_blank">GitHub ↗</a></div></div>
-        <h3>Firewall Audit</h3>
-        <p>Auditoria de Windows Firewall: regras permissivas, portas críticas expostas, score 0-100 com grade A-F. Relatório HTML detalhado com remediações.</p>
-        <div class="tags"><span class="tag">PowerShell</span><span class="tag">Firewall</span><span class="tag">Hardening</span><span class="tag">Compliance</span></div>
-      </div>
-
-      <div class="project-card reveal"><div class="shine"></div>
-        <div class="project-top"><span class="project-icon">🗄️</span><div class="project-links"><a href="https://github.com/Luca-css/rack-manager" target="_blank">GitHub ↗</a></div></div>
-        <h3>Rack Manager</h3>
-        <p>Sistema web DCIM completo em PHP + MySQL. Diagrama visual 42U, CRUD de ativos, rastreamento de cabos e dashboard de ocupação por datacenter.</p>
-        <div class="tags"><span class="tag">PHP</span><span class="tag">MySQL</span><span class="tag">JavaScript</span><span class="tag">DCIM</span></div>
-      </div>
-
-      <div class="project-card reveal reveal-delay-1"><div class="shine"></div>
-        <div class="project-top"><span class="project-icon">🌐</span><div class="project-links"><a href="https://github.com/Luca-css/network-scanner" target="_blank">GitHub ↗</a></div></div>
-        <h3>Network Scanner</h3>
-        <p>Scanner de rede paralelo em Go com 100 goroutines. Descoberta de hosts, resolução de hostname, scan de 16 portas e relatório HTML com alertas.</p>
-        <div class="tags"><span class="tag">Go</span><span class="tag">Networking</span><span class="tag">Security</span><span class="tag">Parallel</span></div>
-      </div>
-
-      <div class="project-card reveal reveal-delay-2"><div class="shine"></div>
-        <div class="project-top"><span class="project-icon">🖥️</span><div class="project-links"><a href="https://github.com/Luca-css/infra-inventory" target="_blank">GitHub ↗</a></div></div>
-        <h3>Infrastructure Inventory</h3>
-        <p>Inventário completo de servidor Windows em PowerShell: OS, CPU, RAM, disco, rede, software, serviços, usuários e hotfixes com abas HTML.</p>
-        <div class="tags"><span class="tag">PowerShell</span><span class="tag">WMI</span><span class="tag">Inventory</span><span class="tag">Windows</span></div>
-      </div>
-
-      <div class="project-card reveal"><div class="shine"></div>
-        <div class="project-top"><span class="project-icon">📡</span><div class="project-links"><a href="https://github.com/Luca-css/network-monitor" target="_blank">GitHub ↗</a></div></div>
-        <h3>Network Monitor</h3>
-        <p>Dashboard em tempo real com Node.js + WebSocket. Gráficos Canvas API puros, latência, packet loss, bandwidth e alertas automáticos por threshold.</p>
-        <div class="tags"><span class="tag">Node.js</span><span class="tag">WebSocket</span><span class="tag">Real-time</span><span class="tag">Canvas</span></div>
-      </div>
-
-      <div class="project-card reveal reveal-delay-1"><div class="shine"></div>
-        <div class="project-top"><span class="project-icon">🐧</span><div class="project-links"><a href="https://github.com/Luca-css/linux-hardening-toolkit" target="_blank">GitHub ↗</a></div></div>
-        <h3>Linux Hardening Toolkit</h3>
-        <p>Auditoria e hardening interativo para Linux. 12 verificações, score 0-100, hardening passo a passo com confirmação e relatório HTML com remediações.</p>
-        <div class="tags"><span class="tag">Bash</span><span class="tag">Python</span><span class="tag">Linux</span><span class="tag">Hardening</span></div>
-      </div>
-
-      <div class="project-card reveal reveal-delay-2"><div class="shine"></div>
-        <div class="project-top"><span class="project-icon">🩹</span><div class="project-links"><a href="https://github.com/Luca-css/patch-compliance-checker" target="_blank">GitHub ↗</a></div></div>
-        <h3>Patch Compliance Checker</h3>
-        <p>Compliance de patches críticos: baseline com KBs de EternalBlue, PrintNightmare e BlackLotus. Score por servidor, exporta CSV para Power BI.</p>
-        <div class="tags"><span class="tag">PowerShell</span><span class="tag">Patch Mgmt</span><span class="tag">Compliance</span><span class="tag">Windows</span></div>
-      </div>
-
-      <div class="project-card reveal"><div class="shine"></div>
-        <div class="project-top"><span class="project-icon">🔌</span><div class="project-links"><a href="https://github.com/Luca-css/security-api" target="_blank">GitHub ↗</a></div></div>
-        <h3>Security API</h3>
-        <p>API REST de segurança em TypeScript com tipagem forte. Gerenciamento de ameaças, alertas, blocklist de IPs com validação, scan simulado com CVEs reais e rate limiting.</p>
-        <div class="tags"><span class="tag">TypeScript</span><span class="tag">Express</span><span class="tag">REST API</span><span class="tag">Security</span></div>
-      </div>
-
-      <div class="project-card reveal reveal-delay-1"><div class="shine"></div>
-        <div class="project-top"><span class="project-icon">⚡</span><div class="project-links"><a href="https://github.com/Luca-css/port-scanner-rs" target="_blank">GitHub ↗</a></div></div>
-        <h3>Port Scanner (Rust)</h3>
-        <p>Scanner de portas ultra-rápido em Rust sem dependências externas. Thread pool manual, expansão de CIDR, banner grabbing, detecção de serviços e mapeamento de CVEs.</p>
-        <div class="tags"><span class="tag">Rust</span><span class="tag">Networking</span><span class="tag">CLI</span><span class="tag">Security</span></div>
-      </div>
-
-      <div class="project-card reveal reveal-delay-2"><div class="shine"></div>
-        <div class="project-top"><span class="project-icon">📊</span><div class="project-links"><a href="https://github.com/Luca-css/infra-monitor-kt" target="_blank">GitHub ↗</a></div></div>
-        <h3>Infra Monitor (Kotlin)</h3>
-        <p>Dashboard de monitoramento de infraestrutura em Kotlin + Ktor. Coleta métricas reais via WMIC, alertas automáticos, coroutines assíncronas e dashboard HTML embutido.</p>
-        <div class="tags"><span class="tag">Kotlin</span><span class="tag">Ktor</span><span class="tag">Monitoring</span><span class="tag">Dashboard</span></div>
-      </div>
-
+    <div class="grid" id="grid">
+      <a class="card proj rv" data-cat="sec" href="https://github.com/Luca-css/incident-response-toolkit" target="_blank" rel="noopener">
+        <div class="top"><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="4"/></svg></span><span class="arrow">→</span></div>
+        <h4>Incident Response Toolkit</h4><p>Triagem forense automatizada: processos, conexões, autoruns e eventos empacotados como evidência.</p>
+        <div class="tags"><span class="tag">PowerShell</span><span class="tag">DFIR</span></div></a>
+      <a class="card proj rv" data-cat="sec" href="https://github.com/Luca-css/threat-hunt-toolkit" target="_blank" rel="noopener">
+        <div class="top"><span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg></span><span class="arrow">→</span></div>
+        <h4>Threat Hunt Toolkit</h4><p>Caça a IOCs em Windows: hashes de processos, IPs maliciosos, persistência e tarefas suspeitas.</p>
+        <div class="tags"><span class="tag">Python</span><span class="tag">IOC</span></div></a>
+      <a class="card proj rv" data-cat="sec" href="https://github.com/Luca-css/ransomware-detector" target="_blank" rel="noopener">
+        <div class="top"><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="M12 8v5M12 16h.01"/></svg></span><span class="arrow">→</span></div>
+        <h4>Ransomware Detector</h4><p>Monitor comportamental: criptografia em massa, mass-rename, ransom notes e shadow copies.</p>
+        <div class="tags"><span class="tag">Python</span><span class="tag">Detection</span></div></a>
+      <a class="card proj rv" data-cat="sec" href="https://github.com/Luca-css/log-analyzer" target="_blank" rel="noopener">
+        <div class="top"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h13"/></svg></span><span class="arrow">→</span></div>
+        <h4>Log Analyzer</h4><p>8 regras de detecção sobre Event Log: brute force, lateral movement e LOLBins, com timeline.</p>
+        <div class="tags"><span class="tag">Python</span><span class="tag">SIEM</span></div></a>
+      <a class="card proj rv" data-cat="sec infra" href="https://github.com/Luca-css/firewall-audit" target="_blank" rel="noopener">
+        <div class="top"><span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v6M15 10v5M9 15v5"/></svg></span><span class="arrow">→</span></div>
+        <h4>Firewall Audit</h4><p>Auditoria do Windows Firewall com score 0–100, nota A–F e remediações em HTML.</p>
+        <div class="tags"><span class="tag">PowerShell</span><span class="tag">Hardening</span></div></a>
+      <a class="card proj rv" data-cat="sec auto" href="https://github.com/Luca-css/linux-hardening-toolkit" target="_blank" rel="noopener">
+        <div class="top"><span class="ico"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><span class="arrow">→</span></div>
+        <h4>Linux Hardening Toolkit</h4><p>12 verificações, score e hardening interativo passo a passo com relatório.</p>
+        <div class="tags"><span class="tag">Bash</span><span class="tag">Python</span></div></a>
+      <a class="card proj rv" data-cat="auto infra" href="https://github.com/Luca-css/patch-compliance-checker" target="_blank" rel="noopener">
+        <div class="top"><span class="ico"><svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4"/><rect x="4" y="4" width="16" height="16" rx="3"/></svg></span><span class="arrow">→</span></div>
+        <h4>Patch Compliance Checker</h4><p>Baseline de KBs críticos (EternalBlue, PrintNightmare), score por servidor e export para Power BI.</p>
+        <div class="tags"><span class="tag">PowerShell</span><span class="tag">Compliance</span></div></a>
+      <a class="card proj rv" data-cat="auto infra" href="https://github.com/Luca-css/infra-inventory" target="_blank" rel="noopener">
+        <div class="top"><span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="7" rx="1"/><rect x="3" y="14" width="18" height="7" rx="1"/><path d="M7 6.5h.01M7 17.5h.01"/></svg></span><span class="arrow">→</span></div>
+        <h4>Infrastructure Inventory</h4><p>Inventário completo de servidores Windows: hardware, rede, software, serviços e hotfixes.</p>
+        <div class="tags"><span class="tag">PowerShell</span><span class="tag">WMI</span></div></a>
+      <a class="card proj rv" data-cat="sys" href="https://github.com/Luca-css/rack-manager" target="_blank" rel="noopener">
+        <div class="top"><span class="ico"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="1"/><path d="M8 6h8M8 10h8M8 14h8M8 18h8"/></svg></span><span class="arrow">→</span></div>
+        <h4>Rack Manager</h4><p>DCIM web: diagrama visual 42U, CRUD de ativos, cabos e ocupação por datacenter.</p>
+        <div class="tags"><span class="tag">PHP</span><span class="tag">MySQL</span></div></a>
+      <a class="card proj rv" data-cat="sys infra" href="https://github.com/Luca-css/network-monitor" target="_blank" rel="noopener">
+        <div class="top"><span class="ico"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><span class="arrow">→</span></div>
+        <h4>Network Monitor</h4><p>Dashboard em tempo real com WebSocket: latência, perda de pacotes e alertas por limiar.</p>
+        <div class="tags"><span class="tag">Node.js</span><span class="tag">WebSocket</span></div></a>
+      <a class="card proj rv" data-cat="sec sys" href="https://github.com/Luca-css/port-scanner-rs" target="_blank" rel="noopener">
+        <div class="top"><span class="ico"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><span class="arrow">→</span></div>
+        <h4>Port Scanner (Rust)</h4><p>Scanner sem dependências: thread pool manual, CIDR, banner grabbing e detecção de serviços.</p>
+        <div class="tags"><span class="tag">Rust</span><span class="tag">CLI</span></div></a>
+      <a class="card proj rv" data-cat="sys infra" href="https://github.com/Luca-css/infra-monitor-kt" target="_blank" rel="noopener">
+        <div class="top"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><span class="arrow">→</span></div>
+        <h4>Infra Monitor (Kotlin)</h4><p>Monitoramento com Ktor e coroutines: métricas, alertas automáticos e dashboard embutido.</p>
+        <div class="tags"><span class="tag">Kotlin</span><span class="tag">Ktor</span></div></a>
     </div>
   </div>
 </section>
 
-<!-- ── EXPERIENCE ── -->
+<!-- ═════════ EXPERIENCE ═════════ -->
 <section id="experience" class="section">
-  <div class="section-inner">
-    <div class="s-label">trajetória</div>
-    <h2>Experiência <span>Profissional</span></h2>
-    <div class="timeline">
-
-      <div class="tl-item reveal">
-        <div class="tl-dot"></div>
-        <div class="tl-card">
-          <div class="tl-header">
-            <div>
-              <div class="tl-title">Analista de TI N3 — Sênior</div>
-              <div class="tl-company">Setor Privado · Brasil</div>
-            </div>
-            <span class="tl-period">2022 → Atual</span>
-          </div>
-          <p class="tl-desc">Atuação em cibersegurança ofensiva e defensiva, resposta a incidentes, hardening de infraestrutura Windows/Linux e desenvolvimento de ferramentas internas de automação e monitoramento.</p>
-          <div class="tl-tags">
-            <span class="tl-tag">Incident Response</span><span class="tl-tag">Threat Hunting</span>
-            <span class="tl-tag">SIEM</span><span class="tl-tag">Hardening</span>
-            <span class="tl-tag">Active Directory</span><span class="tl-tag">Python</span><span class="tl-tag">PowerShell</span>
-          </div>
+  <div class="wrap">
+    <div class="s-head">
+      <div class="s-label rv">05 · TRAJETÓRIA</div>
+      <h2><span class="line-mask"><span>Do helpdesk</span></span><span class="line-mask" style="--i:1"><span>ao <em>N3</em>.</span></span></h2>
+    </div>
+    <div class="tline" id="tline">
+      <div class="rail"><i id="rail"></i></div>
+      <div class="job rv">
+        <span class="dot"></span>
+        <div class="card">
+          <div class="job-h"><div><h4>Analista de TI N3</h4><div class="co">TrustIT · Confiança e Tecnologia</div></div><span class="period">2022 → atual</span></div>
+          <p>Cibersegurança ofensiva e defensiva, resposta a incidentes, hardening de infraestrutura Windows/Linux e desenvolvimento de ferramentas internas de automação e monitoramento.</p>
+          <div class="tags"><span class="tag">Incident Response</span><span class="tag">Threat Hunting</span><span class="tag">SIEM</span><span class="tag">Hardening</span><span class="tag">AD</span><span class="tag">Python</span><span class="tag">PowerShell</span></div>
         </div>
       </div>
-
-      <div class="tl-item reveal reveal-delay-1">
-        <div class="tl-dot"></div>
-        <div class="tl-card">
-          <div class="tl-header">
-            <div>
-              <div class="tl-title">Analista de TI N2</div>
-              <div class="tl-company">Setor Privado · Brasil</div>
-            </div>
-            <span class="tl-period">2020 → 2022</span>
-          </div>
-          <p class="tl-desc">Suporte avançado de infraestrutura, administração de servidores Windows Server e Active Directory, monitoramento com Zabbix, análise de logs e automação de processos com PowerShell e Python.</p>
-          <div class="tl-tags">
-            <span class="tl-tag">Windows Server</span><span class="tl-tag">Active Directory</span>
-            <span class="tl-tag">Zabbix</span><span class="tl-tag">PowerShell</span>
-            <span class="tl-tag">Suporte N2</span><span class="tl-tag">Redes</span>
-          </div>
+      <div class="job rv">
+        <span class="dot"></span>
+        <div class="card">
+          <div class="job-h"><div><h4>Analista de TI N2</h4><div class="co">Setor privado · Brasil</div></div><span class="period">2020 → 2022</span></div>
+          <p>Administração de Windows Server e Active Directory, monitoramento com Zabbix, análise de logs e automação de processos com PowerShell e Python.</p>
+          <div class="tags"><span class="tag">Windows Server</span><span class="tag">Active Directory</span><span class="tag">Zabbix</span><span class="tag">PowerShell</span><span class="tag">Redes</span></div>
         </div>
       </div>
-
-      <div class="tl-item reveal reveal-delay-2">
-        <div class="tl-dot"></div>
-        <div class="tl-card">
-          <div class="tl-header">
-            <div>
-              <div class="tl-title">Analista de TI N1 / Helpdesk</div>
-              <div class="tl-company">Setor Privado · Brasil</div>
-            </div>
-            <span class="tl-period">2018 → 2020</span>
-          </div>
-          <p class="tl-desc">Atendimento técnico, suporte a usuários, resolução de incidentes de TI, configuração de estações e periféricos, gestão de chamados e primeiros contatos com infraestrutura e redes corporativas.</p>
-          <div class="tl-tags">
-            <span class="tl-tag">Helpdesk</span><span class="tl-tag">Suporte N1</span>
-            <span class="tl-tag">Redes</span><span class="tl-tag">Windows</span><span class="tl-tag">ITSM</span>
-          </div>
+      <div class="job rv">
+        <span class="dot"></span>
+        <div class="card">
+          <div class="job-h"><div><h4>Analista de TI N1 / Helpdesk</h4><div class="co">Setor privado · Brasil</div></div><span class="period">2018 → 2020</span></div>
+          <p>Atendimento técnico, resolução de incidentes, configuração de estações e primeiros contatos com infraestrutura e redes corporativas.</p>
+          <div class="tags"><span class="tag">Helpdesk</span><span class="tag">Windows</span><span class="tag">Redes</span><span class="tag">ITSM</span></div>
         </div>
       </div>
-
     </div>
   </div>
 </section>
 
-<!-- ── CONTACT ── -->
-<section id="contact" class="section section-alt">
-  <div class="section-inner">
-    <div class="s-label">contato</div>
-    <h2>Vamos <span>conversar</span></h2>
-    <div class="contact-inner reveal">
-      <p>Aberto a oportunidades, projetos e colaborações em cibersegurança, infraestrutura e desenvolvimento de ferramentas. Entre em contato pelo GitHub ou LinkedIn.</p>
-      <div class="contact-links">
-        <a class="contact-link" href="https://github.com/Luca-css" target="_blank">⌥ GitHub</a>
-        <a class="contact-link" href="https://www.linkedin.com/in/lucas-candido-0571b2407/" target="_blank">↗ LinkedIn</a>
-        <a class="contact-link" href="https://github.com/Luca-css?tab=repositories" target="_blank">📁 Repositórios</a>
-      </div>
+<!-- ═════════ CONTACT ═════════ -->
+<section id="contact" class="section">
+  <div class="contact">
+    <div class="s-label rv" style="justify-content:center">06 · CONTATO</div>
+    <h2><span class="line-mask"><span>Vamos construir</span></span><span class="line-mask" style="--i:1"><span>algo <em>seguro</em>?</span></span></h2>
+    <p class="rv" style="--i:2">Aberto a oportunidades, projetos e colaborações em cibersegurança, automação e desenvolvimento de sistemas.</p>
+    <div class="hero-btns rv" style="--i:3">
+      <a class="btn btn-solid magnetic" href="https://www.linkedin.com/in/lucas-candido-0571b2407/" target="_blank" rel="noopener">LinkedIn <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+      <a class="btn magnetic" href="https://github.com/Luca-css" target="_blank" rel="noopener">GitHub <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
     </div>
   </div>
 </section>
+</main>
 
 <footer>
-  Desenvolvido por <span>Lucas Santos</span> · 2026 · <span>luca-css.github.io</span>
+  <span>© <span id="yr">2026</span> Lucas Santos · feito à mão, sem framework</span>
+  <span><a href="https://github.com/Luca-css/Luca-css.github.io" target="_blank" rel="noopener">código-fonte ↗</a> · <a href="#hero">topo ↑</a></span>
 </footer>
 
+<dialog id="dlg" aria-labelledby="dlgTitle">
+  <div class="dlg-head"><h3 id="dlgTitle"></h3><button class="x" id="dlgClose" aria-label="Fechar">✕</button></div>
+  <div class="dlg-body" id="dlgBody"></div>
+</dialog>
+
 <script>
-// ── Three.js 3D Background ────────────────────────────────────────────────────
-const canvas   = document.getElementById('webgl')
-const renderer = new THREE.WebGLRenderer({ canvas, alpha:true, antialias:true })
-renderer.setPixelRatio(Math.min(devicePixelRatio,2))
-renderer.setSize(innerWidth,innerHeight)
+(()=>{
+'use strict'
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches
+const FINE = matchMedia('(pointer: fine)').matches
+const $ = (s,c=document)=>c.querySelector(s), $$ = (s,c=document)=>[...c.querySelectorAll(s)]
+document.getElementById('yr').textContent = new Date().getFullYear()
 
-const scene  = new THREE.Scene()
-const camera = new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,100)
-camera.position.z = 20
-
-// Particles
-const COUNT = 130
-const pos   = new Float32Array(COUNT*3)
-const vels  = []
-for(let i=0;i<COUNT;i++){
-  pos[i*3]  =(Math.random()-.5)*44
-  pos[i*3+1]=(Math.random()-.5)*28
-  pos[i*3+2]=(Math.random()-.5)*14
-  vels.push({x:(Math.random()-.5)*.013,y:(Math.random()-.5)*.013,z:(Math.random()-.5)*.006})
+/* ───── boot sequence (once per session) ───── */
+const boot = $('#boot')
+let seen = false
+try { seen = sessionStorage.getItem('booted') === '1' } catch(e) {}
+const finishBoot = () => {
+  if (boot.classList.contains('done')) return
+  boot.classList.add('done'); document.body.classList.add('ready')
+  try { sessionStorage.setItem('booted','1') } catch(e) {}
+  setTimeout(()=>boot.remove(), 1100)
 }
-const ptGeo = new THREE.BufferGeometry()
-ptGeo.setAttribute('position',new THREE.BufferAttribute(pos,3))
-const ptMat = new THREE.PointsMaterial({color:0x00d4ff,size:.11,transparent:true,opacity:.9})
-scene.add(new THREE.Points(ptGeo,ptMat))
-
-// Lines
-const MAX_L = 500
-const lPos  = new Float32Array(MAX_L*6)
-const lGeo  = new THREE.BufferGeometry()
-lGeo.setAttribute('position',new THREE.BufferAttribute(lPos,3))
-lGeo.setDrawRange(0,0)
-const lMat  = new THREE.LineSegments(lGeo,new THREE.LineBasicMaterial({color:0x00d4ff,transparent:true,opacity:.12}))
-scene.add(lMat)
-
-// Wireframe shapes
-const icoGeo = new THREE.IcosahedronGeometry(4.5,1)
-const icoMat = new THREE.MeshBasicMaterial({color:0x00d4ff,wireframe:true,transparent:true,opacity:.05})
-const ico    = new THREE.Mesh(icoGeo,icoMat)
-scene.add(ico)
-
-const torGeo = new THREE.TorusGeometry(7,0.04,8,80)
-const torMat = new THREE.MeshBasicMaterial({color:0x00d4ff,transparent:true,opacity:.06})
-scene.add(new THREE.Mesh(torGeo,torMat))
-
-const tor2 = new THREE.Mesh(new THREE.TorusGeometry(10,.025,8,100),new THREE.MeshBasicMaterial({color:0x7b2fff,transparent:true,opacity:.04}))
-tor2.rotation.x = Math.PI/3
-scene.add(tor2)
-
-// Mouse
-let mx=0,my=0
-window.addEventListener('mousemove',e=>{mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1})
-window.addEventListener('resize',()=>{
-  camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()
-  renderer.setSize(innerWidth,innerHeight)
-})
-
-function animBg(){
-  requestAnimationFrame(animBg)
-  const arr = ptGeo.attributes.position.array
-  for(let i=0;i<COUNT;i++){
-    arr[i*3]  +=vels[i].x; arr[i*3+1]+=vels[i].y; arr[i*3+2]+=vels[i].z
-    if(Math.abs(arr[i*3])>22)  vels[i].x*=-1
-    if(Math.abs(arr[i*3+1])>14) vels[i].y*=-1
-    if(Math.abs(arr[i*3+2])>7)  vels[i].z*=-1
-  }
-  ptGeo.attributes.position.needsUpdate=true
-  let lc=0
-  for(let i=0;i<COUNT&&lc<MAX_L;i++){
-    for(let j=i+1;j<COUNT&&lc<MAX_L;j++){
-      const dx=arr[i*3]-arr[j*3],dy=arr[i*3+1]-arr[j*3+1],dz=arr[i*3+2]-arr[j*3+2]
-      if(dx*dx+dy*dy+dz*dz<36){
-        lPos[lc*6]=arr[i*3];lPos[lc*6+1]=arr[i*3+1];lPos[lc*6+2]=arr[i*3+2]
-        lPos[lc*6+3]=arr[j*3];lPos[lc*6+4]=arr[j*3+1];lPos[lc*6+5]=arr[j*3+2]
-        lc++
-      }
-    }
-  }
-  lGeo.attributes.position.needsUpdate=true
-  lGeo.setDrawRange(0,lc*2)
-  ico.rotation.x+=.003;ico.rotation.y+=.005
-  tor2.rotation.z+=.002
-  camera.position.x+=(mx*4-camera.position.x)*.04
-  camera.position.y+=(-my*2-camera.position.y)*.04
-  camera.lookAt(scene.position)
-  renderer.render(scene,camera)
+if (seen || RM) { boot.remove(); document.body.classList.add('ready') }
+else {
+  const lines = ['initializing arcane kernel v5.5','mounting /dev/crystal','loading modules: go python typescript','starting daemons: siem logpipe opsflow','verifying signatures','establishing secure channel']
+  const box = $('#bootLines'), bar = $('#bootBar')
+  lines.forEach((t,i)=>setTimeout(()=>{
+    const d=document.createElement('div'); d.className='boot-line'
+    d.innerHTML = `<span class="ok">[  OK  ]</span> ${t}`; box.appendChild(d)
+    bar.style.width = ((i+1)/lines.length*100)+'%'
+  }, 120 + i*170))
+  setTimeout(finishBoot, 120 + lines.length*170 + 350)
+  ;['click','keydown','touchstart'].forEach(ev=>addEventListener(ev, finishBoot, {once:true, passive:true}))
 }
-animBg()
 
-// ── Scroll progress ───────────────────────────────────────────────────────────
-const prog = document.getElementById('progress')
-window.addEventListener('scroll',()=>{
-  const pct = scrollY/(document.body.scrollHeight-innerHeight)*100
-  prog.style.width=pct+'%'
-})
-
-// ── Reveal on scroll ──────────────────────────────────────────────────────────
-const io = new IntersectionObserver(entries=>{
-  entries.forEach(e=>{
-    if(e.isIntersecting){e.target.classList.add('visible');io.unobserve(e.target)}
-  })
-},{threshold:.12})
-document.querySelectorAll('.reveal').forEach(el=>io.observe(el))
-
-// ── Skill bars ────────────────────────────────────────────────────────────────
-const skillIo = new IntersectionObserver(entries=>{
-  entries.forEach(e=>{
-    if(e.isIntersecting){
-      e.target.querySelectorAll('.skill-fill').forEach(b=>b.style.width=b.dataset.w+'%')
-      skillIo.unobserve(e.target)
-    }
-  })
-},{threshold:.2})
-document.querySelectorAll('.skill-card').forEach(c=>skillIo.observe(c))
-
-// ── Counter animation ─────────────────────────────────────────────────────────
-const counterIo = new IntersectionObserver(entries=>{
-  entries.forEach(e=>{
-    if(!e.isIntersecting) return
-    e.target.querySelectorAll('.count').forEach(el=>{
-      const target=+el.dataset.target, dur=1400, step=16
-      let cur=0
-      const inc=target/(dur/step)
-      const t=setInterval(()=>{
-        cur=Math.min(cur+inc,target)
-        el.textContent=Math.floor(cur)
-        if(cur>=target) clearInterval(t)
-      },step)
-    })
-    counterIo.unobserve(e.target)
-  })
-},{threshold:.3})
-document.querySelectorAll('#stats-bar').forEach(el=>counterIo.observe(el))
-
-// ── Typed hero ────────────────────────────────────────────────────────────────
-const lines = [
-  'Analista de TI N3 | Sênior',
-  'Cibersegurança | Pentest | SOC',
-  'DFIR | Threat Hunting | SIEM',
-  'Python · Go · PowerShell · PHP',
-  'Windows Server | Active Directory',
-]
-let li=0,ci=0,del=false
-const typedEl=document.getElementById('typed')
-function type(){
-  const cur=lines[li]
-  if(!del){
-    typedEl.textContent=cur.slice(0,++ci)
-    if(ci===cur.length){del=true;setTimeout(type,2200);return}
-    setTimeout(type,55)
-  } else {
-    typedEl.textContent=cur.slice(0,--ci)
-    if(ci===0){del=false;li=(li+1)%lines.length;setTimeout(type,400);return}
-    setTimeout(type,28)
+/* ───── text scramble ───── */
+const GLYPHS = '!<>-_\\/[]{}=+*^?#ΛΞΣ01'
+function scramble(el){
+  const final = el.dataset.final || (el.dataset.final = el.textContent)
+  if (RM) { el.textContent = final; return }
+  let frame = 0; const total = 26
+  const tick = () => {
+    el.textContent = [...final].map((ch,i)=>{
+      if (ch===' ') return ' '
+      return frame/total > i/final.length + .15 ? ch : GLYPHS[Math.random()*GLYPHS.length|0]
+    }).join('')
+    if (++frame <= total + 6) requestAnimationFrame(tick); else el.textContent = final
   }
+  tick()
 }
-type()
+const startHero = () => $$('[data-scramble]').forEach((el,i)=>setTimeout(()=>scramble(el), 250 + i*180))
+if (document.body.classList.contains('ready')) startHero()
+else new MutationObserver((_,o)=>{ if(document.body.classList.contains('ready')){ o.disconnect(); startHero() } }).observe(document.body,{attributes:true,attributeFilter:['class']})
 
-// ── Nav active ────────────────────────────────────────────────────────────────
-const sections=document.querySelectorAll('section[id]')
-const navLinks=document.querySelectorAll('.nav-links a[href^="#"]')
-window.addEventListener('scroll',()=>{
-  let cur=''
-  sections.forEach(s=>{if(scrollY>=s.offsetTop-100)cur=s.id})
-  navLinks.forEach(a=>{a.classList.toggle('active',a.getAttribute('href')==='#'+cur)})
-},{ passive:true })
+/* ───── typed role ───── */
+const roles = ['Security Engineering','Automação de operações de TI','Sistemas concorrentes em Go','SOC · DFIR · Threat Hunting','APIs seguras em TypeScript']
+const typed = $('#typed'); let ri=0, ci=0, del=false
+;(function type(){
+  if (RM){ typed.textContent = roles[0]; return }
+  const cur = roles[ri]
+  typed.textContent = cur.slice(0, del ? --ci : ++ci)
+  if (!del && ci===cur.length){ del=true; return setTimeout(type, 2200) }
+  if (del && ci===0){ del=false; ri=(ri+1)%roles.length; return setTimeout(type, 350) }
+  setTimeout(type, del ? 26 : 58)
+})()
 
-// ── 3D card tilt ─────────────────────────────────────────────────────────────
-document.querySelectorAll('.project-card').forEach(card=>{
-  const shine=card.querySelector('.shine')
-  card.addEventListener('mousemove',e=>{
-    const r=card.getBoundingClientRect()
-    const x=((e.clientX-r.left)/r.width-.5)*2
-    const y=((e.clientY-r.top)/r.height-.5)*2
-    card.style.transform=`perspective(800px) rotateY(${x*8}deg) rotateX(${-y*6}deg) translateY(-4px) scale(1.015)`
-    if(shine) shine.style.background=`radial-gradient(circle at ${(x+1)*50}% ${(y+1)*50}%,rgba(0,212,255,.14) 0%,transparent 65%)`
+/* ───── reveal ───── */
+const io = new IntersectionObserver(es=>es.forEach(e=>{
+  if (!e.isIntersecting) return
+  e.target.classList.add('in'); io.unobserve(e.target)
+}), {threshold:.14, rootMargin:'0px 0px -6% 0px'})
+$$('.rv,.line-mask').forEach(el=>io.observe(el))
+// stagger grid children
+$$('.grid .proj, .stack .card').forEach((el,i)=>el.style.setProperty('--i', el.style.getPropertyValue('--i') || i%3))
+
+/* ───── counters ───── */
+const cio = new IntersectionObserver(es=>es.forEach(e=>{
+  if (!e.isIntersecting) return
+  const el=e.target, target=+el.dataset.target, t0=performance.now(), dur=RM?1:1600
+  const step = now => { const p=Math.min((now-t0)/dur,1); el.textContent = Math.round(target*(1-Math.pow(1-p,4))); if(p<1) requestAnimationFrame(step) }
+  requestAnimationFrame(step); cio.unobserve(el)
+}), {threshold:.6})
+$$('.count').forEach(el=>cio.observe(el))
+
+/* ───── terminal typing ───── */
+const tio = new IntersectionObserver(es=>es.forEach(e=>{
+  if (!e.isIntersecting) return
+  $$('.tl', e.target).forEach((l,i)=>setTimeout(()=>l.classList.add('on'), RM?0:200 + i*140))
+  tio.unobserve(e.target)
+}), {threshold:.3})
+tio.observe($('#termBody'))
+
+/* ───── nav: scrolled / hide on scroll / active / progress ───── */
+const nav=$('#nav'), prog=$('#progress'), sections=$$('main section[id]'), links=$$('.nav-links a[href^="#"]')
+let lastY=0, ticking=false
+const onScroll = () => {
+  const y = scrollY, h = document.documentElement.scrollHeight - innerHeight
+  prog.style.transform = `scaleX(${h>0 ? y/h : 0})`
+  nav.classList.toggle('scrolled', y > 30)
+  nav.classList.toggle('hide', y > lastY && y > 400 && !document.body.classList.contains('menu-open'))
+  lastY = y
+  let cur=''; sections.forEach(s=>{ if (y >= s.offsetTop - innerHeight*.4) cur = s.id })
+  links.forEach(a=>a.classList.toggle('active', a.getAttribute('href') === '#'+cur))
+  // timeline rail
+  const tl=$('#tline'), r=tl.getBoundingClientRect()
+  const p = Math.min(Math.max((innerHeight*.65 - r.top)/r.height,0),1)
+  $('#rail').style.transform = `scaleY(${p})`
+  $$('.job', tl).forEach(j=>{ const jr=j.getBoundingClientRect(); j.classList.toggle('lit', jr.top < innerHeight*.65) })
+  // hero parallax
+  if (!RM && y < innerHeight) $('#heroArt').style.translate = `0 ${y*.18}px`
+  ticking=false
+}
+addEventListener('scroll', ()=>{ if(!ticking){ ticking=true; requestAnimationFrame(onScroll) } }, {passive:true})
+onScroll()
+
+/* ───── mobile menu ───── */
+const burger=$('#burger')
+const setMenu = open => { document.body.classList.toggle('menu-open',open); document.body.classList.toggle('locked',open); burger.setAttribute('aria-expanded',open); burger.setAttribute('aria-label', open?'Fechar menu':'Abrir menu') }
+burger.addEventListener('click', ()=>setMenu(!document.body.classList.contains('menu-open')))
+links.forEach(a=>a.addEventListener('click', ()=>setMenu(false)))
+
+/* ───── custom cursor + magnetic + spotlight ───── */
+if (FINE && !RM){
+  document.body.classList.add('has-cursor')
+  const dot=$('.cur-dot'), ring=$('.cur-ring'); let x=innerWidth/2,y=innerHeight/2,rx=x,ry=y
+  addEventListener('mousemove', e=>{ document.body.classList.add('moved'); x=e.clientX; y=e.clientY; dot.style.transform=`translate(${x}px,${y}px)` }, {passive:true})
+  ;(function loop(){ rx+=(x-rx)*.18; ry+=(y-ry)*.18; ring.style.transform=`translate(${rx}px,${ry}px)`; requestAnimationFrame(loop) })()
+  $$('a,button,.card').forEach(el=>{
+    el.addEventListener('mouseenter',()=>ring.classList.add('hover'))
+    el.addEventListener('mouseleave',()=>ring.classList.remove('hover'))
   })
-  card.addEventListener('mouseleave',()=>{
-    card.style.transform=''
-    if(shine) shine.style.background=''
+  $$('.magnetic').forEach(b=>{
+    b.addEventListener('mousemove',e=>{ const r=b.getBoundingClientRect(); b.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.25}px,${(e.clientY-r.top-r.height/2)*.35}px)` })
+    b.addEventListener('mouseleave',()=>{ b.style.transition='transform .6s var(--ease)'; b.style.transform=''; setTimeout(()=>b.style.transition='',600) })
   })
+  $$('.card').forEach(c=>c.addEventListener('mousemove',e=>{ const r=c.getBoundingClientRect(); c.style.setProperty('--mx',(e.clientX-r.left)+'px'); c.style.setProperty('--my',(e.clientY-r.top)+'px') }))
+  const av=$('#avatar')
+  $('#heroArt').addEventListener('mousemove',e=>{ const r=av.getBoundingClientRect(); const dx=(e.clientX-r.left)/r.width-.5, dy=(e.clientY-r.top)/r.height-.5; av.style.transform=`perspective(900px) rotateY(${dx*14}deg) rotateX(${-dy*14}deg)` })
+  $('#heroArt').addEventListener('mouseleave',()=>av.style.transform='')
+}
+
+/* ───── project filters (FLIP-ish) ───── */
+const fwrap=$('#filters'), pbg=$('.pillbg',fwrap), cards=$$('#grid .proj')
+const movePill = b => { pbg.style.left=b.offsetLeft+'px'; pbg.style.width=b.offsetWidth+'px' }
+const applyFilter = f => {
+  const first = new Map(cards.map(c=>[c,c.getBoundingClientRect()]))
+  cards.forEach(c=>{
+    const show = f==='all' || c.dataset.cat.split(' ').includes(f)
+    if (!show){ c.classList.add('out'); setTimeout(()=>{ if(c.classList.contains('out')) c.classList.add('gone') }, RM?0:380) }
+    else { c.classList.remove('gone'); requestAnimationFrame(()=>c.classList.remove('out')) }
+  })
+  if (RM) return
+  setTimeout(()=>cards.filter(c=>!c.classList.contains('gone')).forEach(c=>{
+    const a=first.get(c), b=c.getBoundingClientRect(); if(!a||!a.width) return
+    const dx=a.left-b.left, dy=a.top-b.top; if(!dx&&!dy) return
+    c.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:550,easing:'cubic-bezier(.22,1,.36,1)'})
+  }), 390)
+}
+$$('button',fwrap).forEach(b=>b.addEventListener('click',()=>{
+  $$('button',fwrap).forEach(x=>{ x.classList.toggle('on',x===b); x.setAttribute('aria-selected',x===b) })
+  movePill(b); applyFilter(b.dataset.f)
+}))
+const initPill = () => movePill($('button.on',fwrap))
+addEventListener('load', initPill); addEventListener('resize', initPill); initPill()
+
+/* ───── case-study modal ───── */
+const CASES = {
+  logpipe:{t:'logpipe',k:[['8','pacotes testados'],['0','issues de lint'],['3','tipos de sink']],
+    p:'Coletar logs de várias origens sem perder eventos sob pico e sem vazar dados pessoais exigia um pipeline com controle de fluxo explícito.',
+    a:['<b>sources</b> (file tail, syslog UDP/TCP, HTTP) publicam em canais com buffer','<b>processors</b> encadeados: parse, redação LGPD, enriquecimento','<b>sinks</b> com batching; backpressure propaga até a origem','<code>context</code> + <code>errgroup</code> para graceful shutdown sem perda'],
+    c:'sources ─▶ chan[buf] ─▶ parse ─▶ redact ─▶ enrich ─▶ chan[buf] ─▶ sinks\n                                                     └─▶ /metrics'},
+  opsflow:{t:'opsflow',k:[['112','testes'],['DAG','execução'],['0','erros mypy']],
+    p:'Runbooks manuais de TI (backup, rotação, health-check) eram lentos e sujeitos a erro. O opsflow os torna declarativos, paralelos e auditáveis.',
+    a:['Parser YAML validado com pydantic e detecção de ciclos','Agendador asyncio executa níveis do DAG em paralelo','Retries com backoff exponencial e timeout por tarefa','Plugins registráveis e histórico de execuções em SQLite'],
+    c:'tasks:\n  backup_db:   { run: pg_dump, retries: 3 }\n  rotate_logs: { run: logrotate }\n  health:      { needs: [backup_db, rotate_logs], timeout: 30s }\n  notify:      { needs: [health], plugin: slack }'},
+  siem:{t:'siem-dashboard',k:[['80','testes'],['4','regras MITRE'],['live','WebSocket']],
+    p:'Times pequenos precisam detectar ataques comuns sem o custo de um SIEM comercial. O projeto entrega correlação em tempo real com regras versionáveis.',
+    a:['Ingestão tipada (pydantic) de EventLog, auth.log e firewall','Motor de regras YAML com janelas deslizantes e agrupamento','Alertas transmitidos por WebSocket para o dashboard','Simulador de ataques para testes ponta a ponta; XSS corrigido no front'],
+    c:'id: brute-force-ssh\nmitre: T1110.001\nwhere: { event: auth_failure }\ngroup_by: [src_ip]\nwindow: 60s\nthreshold: 5\nseverity: high'},
+  api:{t:'security-api',k:[['81','testes'],['2','versões de Node'],['RBAC','autorização']],
+    p:'Uma API de segurança precisa ser segura por padrão: autenticação forte, autorização granular e bloqueio de redes antes de qualquer lógica.',
+    a:['Fastify 5 com módulos isolados: auth, threats, alerts, blocklist','Hook onRequest aplica blocklist CIDR (IPv4/IPv6)','JWT HS256, senhas com scrypt e papéis admin/analyst/viewer','Rate limit também para clientes anônimos (bug corrigido)'],
+    c:'onRequest ─▶ blocklist(CIDR) ─▶ rateLimit ─▶ jwt.verify ─▶ rbac(role) ─▶ zod(schema) ─▶ handler'},
+  scanner:{t:'network-scanner',k:[['5','alvos de build'],['3','formatos'],['0','issues de lint']],
+    p:'Varreduras rápidas de sub-redes inteiras sem saturar a rede nem o host exigem concorrência limitada e cancelável.',
+    a:['Parsing de CIDR com net/netip e validação de portas','Pool de workers com tamanho configurável e context cancel','Relatórios em tabela, JSON e HTML (html/template)','Golden tests e builds para Linux, macOS e Windows'],
+    c:'$ netscan -t 10.0.0.0/24 -p 22,80,443 -w 256 -o report.html\n10.0.0.12   22/tcp open   ssh\n10.0.0.40  443/tcp open   https'}
+}
+const dlg=$('#dlg')
+const openCase = id => {
+  const c=CASES[id]; if(!c) return
+  $('#dlgTitle').textContent = c.t
+  $('#dlgBody').innerHTML = `<div class="kpis">${c.k.map(([b,s])=>`<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join('')}</div>
+    <h5>Problema</h5><p>${c.p}</p><h5>Arquitetura</h5><ul>${c.a.map(x=>`<li>${x}</li>`).join('')}</ul>
+    <h5>Exemplo</h5><pre>${c.c.replace(/</g,'&lt;')}</pre>`
+  const show = () => dlg.showModal()
+  document.startViewTransition && !RM ? document.startViewTransition(show) : show()
+}
+const closeDlg = () => { if(RM){ dlg.close(); return } dlg.classList.add('closing'); setTimeout(()=>{ dlg.classList.remove('closing'); dlg.close() }, 280) }
+$$('[data-case]').forEach(b=>b.addEventListener('click',()=>openCase(b.dataset.case)))
+$('#dlgClose').addEventListener('click', closeDlg)
+dlg.addEventListener('click', e=>{ if(e.target===dlg) closeDlg() })
+dlg.addEventListener('cancel', e=>{ e.preventDefault(); closeDlg() })
+
+/* ───── three.js background ───── */
+addEventListener('load', ()=>{
+  if (!window.THREE) return
+  const canvas=$('#webgl'), mobile=innerWidth<760
+  const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:!mobile})
+  renderer.setPixelRatio(Math.min(devicePixelRatio, mobile?1.5:2)); renderer.setSize(innerWidth,innerHeight)
+  const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,100); camera.position.z=20
+  const COUNT=mobile?60:120, pos=new Float32Array(COUNT*3), vel=[]
+  for(let i=0;i<COUNT;i++){ pos[i*3]=(Math.random()-.5)*44; pos[i*3+1]=(Math.random()-.5)*28; pos[i*3+2]=(Math.random()-.5)*14
+    vel.push([(Math.random()-.5)*.012,(Math.random()-.5)*.012,(Math.random()-.5)*.006]) }
+  const pg=new THREE.BufferGeometry(); pg.setAttribute('position',new THREE.BufferAttribute(pos,3))
+  scene.add(new THREE.Points(pg,new THREE.PointsMaterial({color:0x00d4ff,size:.06,transparent:true,opacity:.8})))
+  const MAXL=420, lp=new Float32Array(MAXL*6), lg=new THREE.BufferGeometry()
+  lg.setAttribute('position',new THREE.BufferAttribute(lp,3)); lg.setDrawRange(0,0)
+  scene.add(new THREE.LineSegments(lg,new THREE.LineBasicMaterial({color:0x00d4ff,transparent:true,opacity:.1})))
+  const ico=new THREE.Mesh(new THREE.IcosahedronGeometry(4.5,1),new THREE.MeshBasicMaterial({color:0x00d4ff,wireframe:true,transparent:true,opacity:.05})); scene.add(ico)
+  const tor=new THREE.Mesh(new THREE.TorusGeometry(9,.03,8,120),new THREE.MeshBasicMaterial({color:0x00d4ff,transparent:true,opacity:.05})); tor.rotation.x=Math.PI/3; scene.add(tor)
+  let mx=0,my=0,running=true,sy=0
+  addEventListener('mousemove',e=>{mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1},{passive:true})
+  addEventListener('scroll',()=>{sy=scrollY},{passive:true})
+  addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)})
+  document.addEventListener('visibilitychange',()=>{running=!document.hidden; if(running) frame()})
+  function frame(){
+    if(!running) return
+    const a=pg.attributes.position.array
+    for(let i=0;i<COUNT;i++){ for(let k=0;k<3;k++){ a[i*3+k]+=vel[i][k] }
+      if(Math.abs(a[i*3])>22)vel[i][0]*=-1; if(Math.abs(a[i*3+1])>14)vel[i][1]*=-1; if(Math.abs(a[i*3+2])>7)vel[i][2]*=-1 }
+    pg.attributes.position.needsUpdate=true
+    let n=0
+    for(let i=0;i<COUNT&&n<MAXL;i++) for(let j=i+1;j<COUNT&&n<MAXL;j++){
+      const dx=a[i*3]-a[j*3],dy=a[i*3+1]-a[j*3+1],dz=a[i*3+2]-a[j*3+2]
+      if(dx*dx+dy*dy+dz*dz<34){ lp.set([a[i*3],a[i*3+1],a[i*3+2],a[j*3],a[j*3+1],a[j*3+2]],n*6); n++ } }
+    lg.attributes.position.needsUpdate=true; lg.setDrawRange(0,n*2)
+    ico.rotation.x+=.003; ico.rotation.y+=.005; tor.rotation.z+=.0015
+    camera.position.x+=(mx*3-camera.position.x)*.04
+    camera.position.y+=(-my*2 - sy*.004 - camera.position.y)*.04
+    camera.lookAt(scene.position); renderer.render(scene,camera)
+    if(!RM) requestAnimationFrame(frame)
+  }
+  frame()
 })
+})()
 </script>
-</body></html>
+</body>
+</html>
